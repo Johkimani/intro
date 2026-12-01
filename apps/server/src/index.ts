@@ -13,7 +13,10 @@ const app = express();
 
 app.use(
   cors({
-    origin: env.corsOrigin === '*' ? true : env.corsOrigin.split(',').map((s) => s.trim()),
+    origin:
+      env.corsOrigin === '*'
+        ? true
+        : env.corsOrigin.split(',').map((s) => s.trim().replace(/\/+$/, '')),
     credentials: true,
   })
 );

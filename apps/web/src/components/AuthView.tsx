@@ -16,14 +16,21 @@ export function AuthView({ onAuthenticated, upgradeMode, onCancelUpgrade }: Auth
   const [displayName, setDisplayName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [inviteRequired, setInviteRequired] = useState(false);
+  const [wakingServer, setWakingServer] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const slowTimer = setTimeout(() => setWakingServer(true), 2500);
     api
       .authConfig()
       .then((res) => setInviteRequired(res.inviteRequired))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        clearTimeout(slowTimer);
+        setWakingServer(false);
+      });
+    return () => clearTimeout(slowTimer);
   }, []);
 
   async function handleGuest() {
@@ -80,22 +87,13 @@ export function AuthView({ onAuthenticated, upgradeMode, onCancelUpgrade }: Auth
           first pronunciation to fluent storytelling and book discussions.
         </p>
 
-        {!upgradeMode && inviteRequired && (
-        <div className="mb-3">
-          <label className="block text-xs font-medium text-[#5E5A54] mb-1">
-            Beta Invite Code
-          </label>
-          <input
-            type="text"
-            value={inviteCode}
-            onChange={(e) => setInviteCode(e.target.value)}
-            placeholder="Enter invite code from your host"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E0D6] bg-white text-sm focus:outline-none focus:border-[#D95D39]"
-          />
-        </div>
-      )}
+        {wakingServer && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            Warming up voice server (free cloud tier takes ~30s on first visit)...
+          </div>
+        )}
 
-      {!upgradeMode && (
+        {!upgradeMode && (
           <div className="grid grid-cols-2 gap-2.5 mt-5">
             <div className="rounded-xl border border-[#E6E0D6] bg-white/80 p-3">
               <Mic className="w-4 h-4 text-[#D95D39] mb-1.5" />
