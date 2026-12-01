@@ -58,12 +58,15 @@ export function App() {
 
   if (!user) {
     return (
-      <AuthView
-        onAuthenticated={(authedUser, isNew) => {
-          setUser(authedUser);
-          if (isNew) setNeedsOnboarding(true);
-        }}
-      />
+      <div className="max-w-md mx-auto px-5 pt-4">
+        <InstallPromptBanner />
+        <AuthView
+          onAuthenticated={(authedUser, isNew) => {
+            setUser(authedUser);
+            if (isNew) setNeedsOnboarding(true);
+          }}
+        />
+      </div>
     );
   }
 

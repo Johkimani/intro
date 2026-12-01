@@ -71,7 +71,7 @@ export function AuthView({ onAuthenticated, upgradeMode, onCancelUpgrade }: Auth
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-5 py-10 max-w-md mx-auto">
+    <div className="min-h-[calc(100vh-4rem)] flex flex-col justify-center py-6 max-w-md mx-auto">
       <div className="mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161513] text-[#FAF8F5] text-xs font-medium tracking-wide mb-4">
           <Sparkles className="w-3.5 h-3.5 text-[#D95D39]" />
