@@ -1,0 +1,10 @@
+{
+  "buildCommand": "npm run build -w @fluency/shared && npm run build -w @fluency/web",
+  "outputDirectory": "apps/web/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

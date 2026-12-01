@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: lexis-fluency-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build -w @fluency/shared && npm run build -w @fluency/server
+    startCommand: npm run start -w @fluency/server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: BETA_INVITE_CODE
+        sync: false
+      - key: MAX_MATERIALS_PER_USER
+        value: 10
+      - key: MAX_SESSION_MINUTES
+        value: 15

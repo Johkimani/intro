@@ -1,0 +1,21 @@
+{
+  "name": "lexis-fluency-coach",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n shared,server,web -c cyan,green,magenta \"npm run dev -w @fluency/shared\" \"npm run dev -w @fluency/server\" \"npm run dev -w @fluency/web\"",
+    "dev:server": "npm run dev -w @fluency/server",
+    "dev:web": "npm run dev -w @fluency/web",
+    "build": "npm run build -w @fluency/shared && npm run build -w @fluency/server && npm run build -w @fluency/web",
+    "test": "npm run test -w @fluency/shared && npm run test -w @fluency/server",
+    "typecheck": "npm run typecheck -w @fluency/shared && npm run typecheck -w @fluency/server && npm run typecheck -w @fluency/web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
