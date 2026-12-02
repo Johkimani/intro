@@ -31,6 +31,8 @@ export function listLanguagePacks() {
 
 export function getScenariosForLanguage(code: LanguageCode, cefrLevel?: CefrLevel) {
   const pack = getLanguagePack(code);
-  if (!cefrLevel) return pack.scenarios;
-  return pack.scenarios.filter((s) => s.cefrLevel === cefrLevel);
+  const filtered = cefrLevel
+    ? pack.scenarios.filter((s) => s.cefrLevel === cefrLevel)
+    : pack.scenarios;
+  return [...filtered].sort((a, b) => a.order - b.order);
 }

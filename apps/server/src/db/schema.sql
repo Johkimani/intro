@@ -108,3 +108,12 @@ CREATE TABLE IF NOT EXISTS mistake_logs (
 
 CREATE INDEX IF NOT EXISTS mistake_logs_user_idx
   ON mistake_logs (user_id, last_seen_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_topic_progress (
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  language TEXT NOT NULL DEFAULT 'en-US',
+  scenario_id TEXT NOT NULL,
+  completed BOOLEAN NOT NULL DEFAULT true,
+  completed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, scenario_id)
+);

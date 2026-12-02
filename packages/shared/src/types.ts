@@ -16,6 +16,7 @@ export interface CuratedScenario {
   id: string;
   language: LanguageCode;
   cefrLevel: CefrLevel;
+  order: number;
   stage?: MasteryStage;
   title: string;
   category: string;

@@ -1,4 +1,4 @@
-import type { ScorecardData, UserProfile } from '@fluency/shared';
+import type { LanguageCode, ScorecardData, UserProfile } from '@fluency/shared';
 import { BarChart3, BookOpen, LogOut, SlidersHorizontal, Sparkles, UserCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AuthView } from './components/AuthView';
@@ -23,6 +23,8 @@ export function App() {
   const [scorecardResult, setScorecardResult] = useState<{
     title: string;
     scorecard: ScorecardData;
+    scenarioId?: string | null;
+    language?: LanguageCode;
   } | null>(null);
 
   useEffect(() => {
@@ -140,7 +142,12 @@ export function App() {
           <LiveCoachStudio
             session={activeSession}
             onCompleted={(scorecard) => {
-              setScorecardResult({ title: activeSession.title, scorecard });
+              setScorecardResult({
+                title: activeSession.title,
+                scorecard,
+                scenarioId: activeSession.scenario_id,
+                language: activeSession.language,
+              });
               setActiveSession(null);
             }}
             onExit={() => setActiveSession(null)}
@@ -149,6 +156,8 @@ export function App() {
           <ScorecardView
             title={scorecardResult.title}
             scorecard={scorecardResult.scorecard}
+            scenarioId={scorecardResult.scenarioId}
+            language={scorecardResult.language}
             onBack={() => setScorecardResult(null)}
           />
         ) : navTab === 'practice' ? (
@@ -158,6 +167,7 @@ export function App() {
               setScorecardResult(null);
               setActiveSession(session);
             }}
+            onUserUpdated={(updated) => setUser(updated)}
           />
         ) : navTab === 'progress' ? (
           <HistoryView

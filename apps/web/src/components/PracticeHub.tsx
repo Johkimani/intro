@@ -1,12 +1,16 @@
 import {
   getLanguagePack,
+  type CefrLevel,
   type CuratedScenario,
   type LanguageCode,
   type MaterialSubMode,
   type UserProfile,
 } from '@fluency/shared';
 import {
+  ArrowRight,
   BookOpen,
+  Check,
+  CheckCircle2,
   ChevronRight,
   FileText,
   Flame,
@@ -15,6 +19,7 @@ import {
   Mic,
   Sparkles,
   Trash2,
+  Trophy,
   Upload,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -28,7 +33,14 @@ import {
 interface PracticeHubProps {
   user: UserProfile;
   onStartSession: (session: SessionRecord) => void;
+  onUserUpdated?: (user: UserProfile) => void;
 }
+
+const LEVELS: Array<{ id: CefrLevel; label: string; next?: CefrLevel; nextLabel?: string }> = [
+  { id: 'A1-A2', label: 'Beginner', next: 'B1-B2', nextLabel: 'Intermediate (B1–B2)' },
+  { id: 'B1-B2', label: 'Intermediate', next: 'C1-C2', nextLabel: 'Advanced (C1–C2)' },
+  { id: 'C1-C2', label: 'Advanced' },
+];
 
 const SUB_MODES: Array<{
   id: MaterialSubMode;
@@ -89,10 +101,13 @@ Chaque matin à sept heures, Camille ouvre les volets en bois de sa petite libra
   },
 };
 
-export function PracticeHub({ user, onStartSession }: PracticeHubProps) {
+export function PracticeHub({ user, onStartSession, onUserUpdated }: PracticeHubProps) {
   const [tab, setTab] = useState<'scenarios' | 'materials'>('scenarios');
+  const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(user.cefrLevel);
   const [scenarios, setScenarios] = useState<CuratedScenario[]>([]);
-  const [showAllLevels, setShowAllLevels] = useState(false);
+  const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [advancingLevel, setAdvancingLevel] = useState(false);
 
   const [materials, setMaterials] = useState<MaterialSummary[]>([]);
   const [selectedMaterial, setSelectedMaterial] = useState<MaterialSummary | null>(null);
@@ -109,11 +124,22 @@ export function PracticeHub({ user, onStartSession }: PracticeHubProps) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setSelectedLevel(user.cefrLevel);
+  }, [user.cefrLevel]);
+
+  useEffect(() => {
     void api
-      .getScenarios(user.targetLanguage, showAllLevels ? undefined : user.cefrLevel)
+      .getScenarios(user.targetLanguage, selectedLevel)
       .then((res) => setScenarios(res.scenarios))
       .catch(() => {});
-  }, [user.targetLanguage, user.cefrLevel, showAllLevels]);
+  }, [user.targetLanguage, selectedLevel]);
+
+  useEffect(() => {
+    void api
+      .getProgress()
+      .then((res) => setCompletedIds(res.completedScenarioIds))
+      .catch(() => {});
+  }, []);
 
   const loadMaterials = async () => {
     try {
@@ -127,6 +153,44 @@ export function PracticeHub({ user, onStartSession }: PracticeHubProps) {
   useEffect(() => {
     void loadMaterials();
   }, []);
+
+  async function handleSelectLevel(level: CefrLevel) {
+    setSelectedLevel(level);
+    if (level !== user.cefrLevel) {
+      try {
+        const res = await api.updateProfile({ cefrLevel: level });
+        onUserUpdated?.(res.user);
+      } catch {
+        // keep UI responsive even if background sync fails
+      }
+    }
+  }
+
+  async function handleToggleComplete(scenario: CuratedScenario) {
+    const isCompleted = completedIds.includes(scenario.id);
+    setTogglingId(scenario.id);
+    try {
+      const res = await api.setTopicCompleted(scenario.id, !isCompleted, scenario.language);
+      setCompletedIds(res.completedScenarioIds);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update progress');
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  async function handleAdvanceLevel(nextLevel: CefrLevel) {
+    setAdvancingLevel(true);
+    try {
+      const res = await api.updateProfile({ cefrLevel: nextLevel });
+      setSelectedLevel(nextLevel);
+      onUserUpdated?.(res.user);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to advance level');
+    } finally {
+      setAdvancingLevel(false);
+    }
+  }
 
   async function openMaterial(id: string) {
     setError('');
@@ -249,6 +313,13 @@ export function PracticeHub({ user, onStartSession }: PracticeHubProps) {
   const activeLanguagePack = getLanguagePack(user.targetLanguage);
   const sampleExcerpt = SAMPLE_EXCERPTS[user.targetLanguage] ?? SAMPLE_EXCERPTS['en-US'];
 
+  const completedInLevel = scenarios.filter((s) => completedIds.includes(s.id)).length;
+  const totalInLevel = scenarios.length;
+  const progressPct = totalInLevel > 0 ? Math.round((completedInLevel / totalInLevel) * 100) : 0;
+  const upNextId = scenarios.find((s) => !completedIds.includes(s.id))?.id ?? null;
+  const currentLevelMeta = LEVELS.find((l) => l.id === selectedLevel);
+  const levelAllDone = totalInLevel > 0 && completedInLevel === totalInLevel;
+
   return (
     <div className="space-y-5 pb-10">
       {/* Mode Switcher */}
@@ -260,7 +331,7 @@ export function PracticeHub({ user, onStartSession }: PracticeHubProps) {
             tab === 'scenarios' ? 'bg-white text-[#161513] shadow-xs' : 'text-[#5E5A54]'
           }`}
         >
-          Curated Scenarios
+          Guided Topics
         </button>
         <button
           type="button"
@@ -280,76 +351,187 @@ export function PracticeHub({ user, onStartSession }: PracticeHubProps) {
       )}
 
       {tab === 'scenarios' && (
-        <div className="space-y-3.5">
-          <div className="flex items-center justify-between">
+        <div className="space-y-4">
+          <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-xl font-semibold">
-                {activeLanguagePack.nativeName} Guided Scenarios
+                {activeLanguagePack.nativeName} Learning Path
               </h2>
               <p className="text-xs text-[#5E5A54] mt-0.5">
-                {activeLanguagePack.code} · <span className="font-mono font-medium">{user.cefrLevel}</span> ·{' '}
-                <span className="capitalize">{user.confidenceMode}</span> coach
+                Follow topics in order and mark each complete as you level up.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowAllLevels((v) => !v)}
-              className="text-xs font-semibold text-[#D95D39] hover:underline cursor-pointer"
-            >
-              {showAllLevels ? 'Match My Level' : 'Show All Levels'}
-            </button>
           </div>
 
-          <div className="space-y-3">
-            {scenarios.map((scenario) => (
+          {/* Level Switcher Pills */}
+          <div className="grid grid-cols-3 gap-1.5">
+            {LEVELS.map((lvl) => {
+              const active = selectedLevel === lvl.id;
+              return (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => void handleSelectLevel(lvl.id)}
+                  className={`rounded-xl border px-2.5 py-2 text-left transition cursor-pointer ${
+                    active
+                      ? 'border-[#161513] bg-[#161513] text-[#FAF8F5]'
+                      : 'border-[#E6E0D6] bg-white text-[#5E5A54] hover:border-[#C9C1B4]'
+                  }`}
+                >
+                  <div className="text-[10px] font-mono opacity-80">{lvl.id}</div>
+                  <div className="text-xs font-semibold mt-0.5">{lvl.label}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Progress Bar Card */}
+          <div className="rounded-2xl border border-[#E6E0D6] bg-white p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#161513]">
+                {currentLevelMeta?.label} ({selectedLevel}) Progress
+              </span>
+              <span className="font-mono text-[#2B5B4E] font-semibold">
+                {completedInLevel} / {totalInLevel} completed
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[#F4F0EA] overflow-hidden">
               <div
-                key={scenario.id}
-                className="rounded-2xl border border-[#E6E0D6] bg-white p-4 shadow-2xs space-y-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#F4F0EA] text-[#5E5A54]">
-                        {scenario.cefrLevel}
-                      </span>
-                      <span className="text-[11px] font-medium text-[#2B5B4E]">
-                        {scenario.category}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-semibold mt-1.5">{scenario.title}</h3>
+                style={{ width: `${progressPct}%` }}
+                className="h-full rounded-full bg-[#2B5B4E] transition-all duration-300"
+              />
+            </div>
+          </div>
+
+          {/* Advance to Next Level Banner */}
+          {levelAllDone && currentLevelMeta?.next && (
+            <div className="rounded-2xl border border-[#2B5B4E]/30 bg-[#2B5B4E]/8 p-4 flex items-center justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <Trophy className="w-5 h-5 text-[#2B5B4E] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-sm font-semibold text-[#161513]">
+                    {currentLevelMeta.label} Complete!
+                  </div>
+                  <div className="text-xs text-[#2B5B4E] mt-0.5">
+                    Ready for {currentLevelMeta.nextLabel}?
                   </div>
                 </div>
-
-                <p className="text-xs text-[#5E5A54] leading-relaxed">{scenario.description}</p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {scenario.targetVocab.map((term) => (
-                    <span
-                      key={term}
-                      className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E6E0D6] text-[#5E5A54]"
-                    >
-                      {term}
-                    </span>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => startScenario(scenario.id)}
-                  disabled={startingId !== null}
-                  className="w-full py-2.5 rounded-xl bg-[#161513] hover:bg-[#2B2926] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
-                >
-                  {startingId === scenario.id ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Mic className="w-4 h-4 text-[#D95D39]" />
-                  )}
-                  <span>
-                    {startingId === scenario.id ? 'Starting studio...' : 'Start Voice Roleplay'}
-                  </span>
-                </button>
               </div>
-            ))}
+              <button
+                type="button"
+                onClick={() => void handleAdvanceLevel(currentLevelMeta.next!)}
+                disabled={advancingLevel}
+                className="shrink-0 px-3.5 py-2 rounded-xl bg-[#2B5B4E] hover:bg-[#224A3F] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <span>{advancingLevel ? 'Advancing...' : 'Advance'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Ordered Topic Cards */}
+          <div className="space-y-3">
+            {scenarios.map((scenario, idx) => {
+              const completed = completedIds.includes(scenario.id);
+              const isUpNext = scenario.id === upNextId;
+
+              return (
+                <div
+                  key={scenario.id}
+                  className={`rounded-2xl border p-4 shadow-2xs space-y-3 transition ${
+                    completed
+                      ? 'border-[#2B5B4E]/30 bg-[#2B5B4E]/[0.03]'
+                      : isUpNext
+                        ? 'border-[#D95D39] bg-white'
+                        : 'border-[#E6E0D6] bg-white'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <div
+                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-semibold shrink-0 mt-0.5 ${
+                          completed
+                            ? 'bg-[#2B5B4E] text-white'
+                            : isUpNext
+                              ? 'bg-[#D95D39] text-white'
+                              : 'bg-[#F4F0EA] text-[#5E5A54]'
+                        }`}
+                      >
+                        {completed ? <Check className="w-3.5 h-3.5" /> : scenario.order ?? idx + 1}
+                      </div>
+
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-medium text-[#2B5B4E]">
+                            {scenario.category}
+                          </span>
+                          {isUpNext && !completed && (
+                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#D95D39]/12 text-[#D95D39] font-semibold">
+                              Up Next
+                            </span>
+                          )}
+                          {completed && (
+                            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#2B5B4E]/12 text-[#2B5B4E] font-semibold">
+                              Completed
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-base font-semibold mt-1">{scenario.title}</h3>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-[#5E5A54] leading-relaxed">{scenario.description}</p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {scenario.targetVocab.map((term) => (
+                      <span
+                        key={term}
+                        className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E6E0D6] text-[#5E5A54]"
+                      >
+                        {term}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => startScenario(scenario.id)}
+                      disabled={startingId !== null}
+                      className="flex-1 py-2.5 rounded-xl bg-[#161513] hover:bg-[#2B2926] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
+                    >
+                      {startingId === scenario.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Mic className="w-4 h-4 text-[#D95D39]" />
+                      )}
+                      <span>
+                        {startingId === scenario.id
+                          ? 'Starting studio...'
+                          : completed
+                            ? 'Practice Again'
+                            : 'Start Topic'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleComplete(scenario)}
+                      disabled={togglingId === scenario.id}
+                      className={`px-3 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 ${
+                        completed
+                          ? 'border-[#2B5B4E] bg-[#2B5B4E]/10 text-[#2B5B4E]'
+                          : 'border-[#E6E0D6] bg-[#FAF8F5] text-[#5E5A54] hover:border-[#2B5B4E] hover:text-[#2B5B4E]'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>{completed ? 'Done' : 'Mark Done'}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

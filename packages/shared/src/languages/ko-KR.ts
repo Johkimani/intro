@@ -6,13 +6,15 @@ import {
 } from './en-US.js';
 
 const scenarios: CuratedScenario[] = [
+  // Beginner (A1-A2) — 4-step path
   {
     id: 'ko-a1-pronunciation-bootcamp',
     language: 'ko-KR',
     cefrLevel: 'A1-A2',
+    order: 1,
     stage: 'pronunciation',
     title: '발음 첫걸음 : Korean Sounds & Polite Endings',
-    category: 'Stage 1 · Pronunciation',
+    category: 'Topic 1 · Pronunciation',
     description:
       'Start from zero: learn clean Korean vowel & consonant sounds (plain vs aspirated), syllable timing, and polite "-요" greetings by repeating aloud.',
     aiRole: 'Patient Korean pronunciation coach using clear English guidance & romanization',
@@ -22,12 +24,29 @@ const scenarios: CuratedScenario[] = [
       'You are teaching a beginner with little or no Korean background. Introduce one Korean sound or greeting at a time, speak it slowly and clearly, give a quick English pronunciation tip (like syllable-by-syllable timing), ask the user to repeat it aloud, and gradually combine words into a friendly self-introduction.',
   },
   {
+    id: 'ko-a1-self-intro',
+    language: 'ko-KR',
+    cefrLevel: 'A1-A2',
+    order: 2,
+    stage: 'sentences',
+    title: '자기소개 : Introducing Yourself & Hobbies',
+    category: 'Topic 2 · First Sentences',
+    description:
+      'Put basic Korean words together to say your name, what you like, and ask someone a friendly question.',
+    aiRole: 'Friendly language partner in Seoul speaking slowly',
+    userGoal: 'Say your name, one hobby you enjoy, and ask "뭐 좋아해요?" naturally.',
+    targetVocab: ['반가워요', '이름이 뭐예요', '한국어 공부', '좋아해요', '진짜요'],
+    openingContext:
+      '당신은 한국어를 처음 배우는 친구와 인사하는 따뜻한 언어 교환 파트너입니다. Give short English hints if needed and encourage full polite sentences.',
+  },
+  {
     id: 'ko-a1-cafe-sentences',
     language: 'ko-KR',
     cefrLevel: 'A1-A2',
+    order: 3,
     stage: 'sentences',
-    title: '서울 카페 주문 : Building First Sentences',
-    category: 'Stage 2 · First Sentences',
+    title: '서울 카페 주문 : Ordering & Daily Sentences',
+    category: 'Topic 3 · Daily Sentences',
     description:
       'Move from single words to complete polite sentences in a Seoul café ("주세요", "있어요", "맛있어요").',
     aiRole: 'Warm, patient barista at a cozy café in Seoul',
@@ -37,27 +56,129 @@ const scenarios: CuratedScenario[] = [
       '당신은 서울 연남동의 따뜻한 카페 바리스타입니다. Speak clearly and slowly. If the learner hesitates, gently give them a short Korean phrase with English meaning to repeat aloud.',
   },
   {
+    id: 'ko-a1-mini-story',
+    language: 'ko-KR',
+    cefrLevel: 'A1-A2',
+    order: 4,
+    stage: 'storytelling',
+    title: '오늘 하루 : My First 3-Sentence Story',
+    category: 'Topic 4 · First Story',
+    description:
+      'Combine morning, afternoon, and evening actions into your very first connected Korean mini-story.',
+    aiRole: 'Encouraging Korean tutor guiding your first mini-story',
+    userGoal: 'Link 3–4 simple sentences using "아침에", "그리고", and "정말 재미있었어요".',
+    targetVocab: ['오늘', '아침에', '그리고', '친구랑', '재미있었어요'],
+    openingContext:
+      '당신은 초급 학습자가 오늘 하루나 어제 일을 3~4문장의 짧은 이야기로 말할 수 있도록 도와주는 친절한 코치입니다.',
+  },
+
+  // Intermediate (B1-B2) — 4-step path
+  {
     id: 'ko-b1-storytelling',
     language: 'ko-KR',
     cefrLevel: 'B1-B2',
+    order: 1,
     stage: 'storytelling',
     title: '이야기 들려주기 : Weekend Story & Connectors',
-    category: 'Stage 3 · Storytelling',
+    category: 'Topic 1 · Storytelling',
     description:
       'Connect sentences into a lively mini-story about your day or a memorable trip using natural Korean transitions.',
     aiRole: 'Curious Korean conversation partner over dinner',
-    userGoal: 'Tell a connected 4–6 sentence story using 먼저, 그런데, 그래서, and 정말 좋았어요.',
+    userGoal: 'Tell a connected 4–6 sentence story using 먼저, 그런데, 그래서, and 결국.',
     targetVocab: ['먼저', '그 다음에', '그런데', '그래서', '결국'],
     openingContext:
       '당신은 저녁 식사 자리에서 친구의 주말 이야기를 듣고 있습니다. Encourage the learner to link events step by step into a smooth story.',
   },
   {
+    id: 'ko-b1-opinions-recommendations',
+    language: 'ko-KR',
+    cefrLevel: 'B1-B2',
+    order: 2,
+    stage: 'sentences',
+    title: '생각 말하기 : Recommending Books & Shows',
+    category: 'Topic 2 · Opinions & Reasons',
+    description:
+      'Explain why you enjoyed a book, drama, or movie using natural reason clauses (-아서/어서, -기 때문에).',
+    aiRole: 'Korean friend asking for a weekend watch or read',
+    userGoal: 'Recommend one story and explain 2 reasons why it stood out.',
+    targetVocab: ['제 생각에는', '특히', '감동적이다', '왜냐하면', '추천하고 싶어요'],
+    openingContext:
+      '당신은 주말에 볼 만한 드라마나 읽을 만한 책을 찾고 있는 한국인 친구입니다. Ask thoughtful follow-up questions.',
+  },
+  {
+    id: 'ko-b1-problem-solving',
+    language: 'ko-KR',
+    cefrLevel: 'B1-B2',
+    order: 3,
+    stage: 'storytelling',
+    title: '문제 해결하기 : Travel & Schedule Mix-Up',
+    category: 'Topic 3 · Problem Solving',
+    description:
+      'Politely explain a schedule or reservation issue in Korean and ask for a practical adjustment.',
+    aiRole: 'Helpful guesthouse manager in Busan',
+    userGoal: 'Describe what happened clearly and negotiate a smooth solution.',
+    targetVocab: ['혹시', '착오가 있는 것 같아요', '변경할 수 있을까요', '다행히', '감사합니다'],
+    openingContext:
+      '당신은 부산 게스트하우스의 친절한 매니저입니다. 손님이 예약 날짜 변경이나 문제를 설명하려고 합니다.',
+  },
+  {
+    id: 'ko-b1-work-life-discussion',
+    language: 'ko-KR',
+    cefrLevel: 'B1-B2',
+    order: 4,
+    stage: 'fluency',
+    title: '일상 토론 : Remote Work & Balance',
+    category: 'Topic 4 · Connected Debate',
+    description:
+      'Discuss the pros and cons of remote work vs. office teamwork in natural, polite Korean.',
+    aiRole: 'Collaborative Korean teammate over coffee',
+    userGoal: 'Compare both sides smoothly and share a balanced conclusion.',
+    targetVocab: ['장점', '단점', '집중하다', '소통하다', '균형을 잡다'],
+    openingContext:
+      '당신은 회사 동료와 재택근무와 사무실 출근의 장단점에 대해 편하게 이야기하고 있습니다.',
+  },
+
+  // Advanced (C1-C2) — 4-step path
+  {
+    id: 'ko-c1-persuasive-pitch',
+    language: 'ko-KR',
+    cefrLevel: 'C1-C2',
+    order: 1,
+    stage: 'fluency',
+    title: '설득과 협상 : Framing Ideas & Trade-offs',
+    category: 'Topic 1 · Negotiation',
+    description:
+      'Present a strategic proposal, address concerns respectfully using formal Korean, and find mutual ground.',
+    aiRole: 'Thoughtful Korean director evaluating a proposal',
+    userGoal: 'Articulate trade-offs diplomatically and respond to tough questions.',
+    targetVocab: ['핵심은', '현실적으로', '타협점', '장기적으로 보면', '충분히 이해합니다'],
+    openingContext:
+      '당신은 서울의 한 기업 임원으로, 새로운 프로젝트 일정과 예산을 두고 실무자와 심도 있게 협의하고 있습니다.',
+  },
+  {
+    id: 'ko-c1-narrative-turning-point',
+    language: 'ko-KR',
+    cefrLevel: 'C1-C2',
+    order: 2,
+    stage: 'storytelling',
+    title: '인생의 전환점 : High-Craft Storytelling',
+    category: 'Topic 2 · Narrative Craft',
+    description:
+      'Share an evocative story about a pivotal experience or decision using rich pacing and reflection.',
+    aiRole: 'Korean podcast interviewer recording life stories',
+    userGoal: 'Deliver a compelling, reflective narrative at natural native speed.',
+    targetVocab: ['돌이켜 보면', '결정적인 계기', '뜻밖에도', '고민 끝에', '터닝포인트'],
+    openingContext:
+      '당신은 삶의 전환점이 된 순간들을 다루는 한국어 팟캐스트 진행자입니다.',
+  },
+  {
     id: 'ko-c1-debate-culture',
     language: 'ko-KR',
     cefrLevel: 'C1-C2',
+    order: 3,
     stage: 'fluency',
     title: '심층 토론 : Modern Work, Reading & Digital Life',
-    category: 'Stage 4 · Fluent Mastery',
+    category: 'Topic 3 · Cultural Debate',
     description:
       'Discuss books, technology, and society at natural native speed using nuanced connectors and idiomatic Korean.',
     aiRole: 'Insightful Korean book-club host and essayist',
@@ -65,6 +186,22 @@ const scenarios: CuratedScenario[] = [
     targetVocab: ['반면에', '결국에는', '공감하다', '관점', '균형을 맞추다'],
     openingContext:
       '당신은 한국의 인문학 북클럽 진행자입니다. Lead a thoughtful, native-paced conversation exploring how modern speed shapes deep reading and human connection.',
+  },
+  {
+    id: 'ko-c1-literary-nuance',
+    language: 'ko-KR',
+    cefrLevel: 'C1-C2',
+    order: 4,
+    stage: 'fluency',
+    title: '문학 비평 : Subtext, Metaphor & Tone',
+    category: 'Topic 4 · Literary Mastery',
+    description:
+      'Analyze literary voice, unspoken emotions, and metaphor in depth at native Korean fluency.',
+    aiRole: 'Korean literary critic and magazine columnist',
+    userGoal: 'Interpret subtext and critique authorial choices fluidly.',
+    targetVocab: ['행간을 읽다', '여운이 남다', '은유', '입체적이다', '설득력 있다'],
+    openingContext:
+      '당신은 한국의 문학 평론가로서 작품 속 여운과 인물의 내면 묘사에 대해 대담을 나누고 있습니다.',
   },
 ];
 

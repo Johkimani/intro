@@ -6,13 +6,15 @@ import {
 } from './en-US.js';
 
 const scenarios: CuratedScenario[] = [
+  // Beginner (A1-A2) — 4-step path
   {
     id: 'fr-a1-pronunciation-bootcamp',
     language: 'fr-FR',
     cefrLevel: 'A1-A2',
+    order: 1,
     stage: 'pronunciation',
     title: 'Prononciation : Sons clés & Liaison douce',
-    category: 'Stage 1 · Pronunciation',
+    category: 'Topic 1 · Pronunciation',
     description:
       'Master essential French sounds (u vs ou, nasal vowels on/an/in, silent final letters) and repeat short phrases step by step.',
     aiRole: 'Warm French phonetics coach using simple English hints',
@@ -22,12 +24,29 @@ const scenarios: CuratedScenario[] = [
       'You are teaching a complete beginner how to pronounce French comfortably. Model one short French phrase at a time, give a quick phonetic tip in English, ask the user to repeat it aloud, praise their effort, and then connect two phrases into a short sentence.',
   },
   {
+    id: 'fr-a1-presentations',
+    language: 'fr-FR',
+    cefrLevel: 'A1-A2',
+    order: 2,
+    stage: 'sentences',
+    title: 'Se présenter : Parler de soi simplement',
+    category: 'Topic 2 · First Sentences',
+    description:
+      'Introduce yourself, say where you live, and share one thing you like using clear beginner sentence frames.',
+    aiRole: 'Friendly new acquaintance at a French language café',
+    userGoal: 'Say your name, origin, and one hobby in complete short sentences.',
+    targetVocab: ['j’habite à', 'j’aime bien', 'et vous', 'un peu', 'c’est super'],
+    openingContext:
+      'Tu rencontres un(e) débutant(e) dans un café linguistique. Speak slowly in simple French with brief English cues when introducing a new phrase.',
+  },
+  {
     id: 'fr-a1-boulangerie',
     language: 'fr-FR',
     cefrLevel: 'A1-A2',
+    order: 3,
     stage: 'sentences',
-    title: 'À la boulangerie : Premières phrases',
-    category: 'Stage 2 · First Sentences',
+    title: 'À la boulangerie : Commander & Politesse',
+    category: 'Topic 3 · Daily Sentences',
     description:
       'Turn individual French words into polite full sentences while ordering pastries and chatting about your morning.',
     aiRole: 'Friendly neighborhood Parisian baker',
@@ -37,34 +56,152 @@ const scenarios: CuratedScenario[] = [
       'Tu es boulanger(ère) dans une boulangerie chaleureuse à Lyon. Speak clearly and slowly; if the learner gets stuck, offer a short English hint and a French phrase to repeat.',
   },
   {
+    id: 'fr-a1-petite-histoire',
+    language: 'fr-FR',
+    cefrLevel: 'A1-A2',
+    order: 4,
+    stage: 'storytelling',
+    title: 'Ma petite histoire du week-end',
+    category: 'Topic 4 · First Story',
+    description:
+      'Link 3–4 simple French sentences together to tell a mini-story about what you did yesterday.',
+    aiRole: 'Supportive French friend curious about your day',
+    userGoal: 'Tell a 3–4 sentence mini-story using "hier", "ensuite", and "c’était bien".',
+    targetVocab: ['hier', 'd’abord', 'ensuite', 'j’ai mangé', 'c’était super'],
+    openingContext:
+      'Tu aides un(e) apprenant(e) A1-A2 à raconter sa première petite histoire en français en 3 ou 4 phrases simples.',
+  },
+
+  // Intermediate (B1-B2) — 4-step path
+  {
     id: 'fr-b1-raconte-histoire',
     language: 'fr-FR',
     cefrLevel: 'B1-B2',
+    order: 1,
     stage: 'storytelling',
     title: 'Raconter une histoire : Un imprévu mémorable',
-    category: 'Stage 3 · Storytelling',
+    category: 'Topic 1 · Storytelling',
     description:
       'Build narrative fluency in French by recounting a surprising weekend story using past tenses and time connectors.',
     aiRole: 'Attentive French friend over café crème',
-    userGoal: 'Tell a connected 4–6 sentence story using d’abord, ensuite, soudain, and finalement.',
+    userGoal: 'Tell a connected 4–6 sentence story using d’abord, ensuite, tout à coup, and finalement.',
     targetVocab: ['d’abord', 'ensuite', 'tout à coup', 'finalement', 'heureusement'],
     openingContext:
       'Tu retrouves un(e) ami(e) au café. Encourage-le/la à raconter une petite histoire ou un imprévu du week-end en reliant les phrases naturellement.',
   },
   {
+    id: 'fr-b1-opinions-cinema',
+    language: 'fr-FR',
+    cefrLevel: 'B1-B2',
+    order: 2,
+    stage: 'sentences',
+    title: 'Donner son avis : Livres, séries & voyages',
+    category: 'Topic 2 · Opinions & Reasons',
+    description:
+      'Recommend a book, film, or destination in French and defend why you liked or disliked it.',
+    aiRole: 'Curious French friend looking for weekend inspiration',
+    userGoal: 'Give a structured recommendation with 2 clear reasons.',
+    targetVocab: ['à mon avis', 'ce qui m’a plu', 'par contre', 'franchement', 'je te conseille'],
+    openingContext:
+      'Tu demandes à ton ami(e) de te conseiller un bon livre ou un film récent et d’expliquer pourquoi il/elle l’a aimé.',
+  },
+  {
+    id: 'fr-b1-resoudre-probleme',
+    language: 'fr-FR',
+    cefrLevel: 'B1-B2',
+    order: 3,
+    stage: 'storytelling',
+    title: 'Gérer un imprévu à la gare ou à l’hôtel',
+    category: 'Topic 3 · Problem Solving',
+    description:
+      'Explain a booking mistake calmly in French, ask for options, and agree on a solution.',
+    aiRole: 'Polite French hotel receptionist in Marseille',
+    userGoal: 'Explain the issue clearly and negotiate an alternative room or schedule.',
+    targetVocab: ['il y a un malentendu', 'est-ce possible', 'en fait', 'du coup', 'ça me convient'],
+    openingContext:
+      'Tu travailles à la réception d’un hôtel à Marseille. Le client explique qu’il y a une erreur dans sa réservation.',
+  },
+  {
+    id: 'fr-b1-equilibre-travail',
+    language: 'fr-FR',
+    cefrLevel: 'B1-B2',
+    order: 4,
+    stage: 'fluency',
+    title: 'Discussion : Télétravail et rythme de vie',
+    category: 'Topic 4 · Connected Debate',
+    description:
+      'Compare working from home vs. office collaboration and propose a balanced weekly routine.',
+    aiRole: 'French team manager discussing hybrid culture',
+    userGoal: 'Contrast pros and cons fluidly using linking expressions.',
+    targetVocab: ['d’une part', 'd’autre part', 'se concentrer', 'le lien social', 'trouver un équilibre'],
+    openingContext:
+      'Tu discutes avec un(e) collègue en France des avantages et des limites du télétravail.',
+  },
+
+  // Advanced (C1-C2) — 4-step path
+  {
+    id: 'fr-c1-negociation-projet',
+    language: 'fr-FR',
+    cefrLevel: 'C1-C2',
+    order: 1,
+    stage: 'fluency',
+    title: 'Négociation stratégique & Compromis élégant',
+    category: 'Topic 1 · Negotiation',
+    description:
+      'Pitch an ambitious project scope, handle budget pushback diplomatically, and reach agreement.',
+    aiRole: 'Discerning French executive director',
+    userGoal: 'Frame trade-offs persuasively using refined diplomatic French.',
+    targetVocab: ['à vrai dire', 'en contrepartie', 'marge de manœuvre', 'à long terme', 'un terrain d’entente'],
+    openingContext:
+      'Tu es directeur(trice) général(e) à Paris et tu négocies les ressources et délais d’un nouveau partenariat.',
+  },
+  {
+    id: 'fr-c1-recit-tournant',
+    language: 'fr-FR',
+    cefrLevel: 'C1-C2',
+    order: 2,
+    stage: 'storytelling',
+    title: 'Récit de vie : Un tournant décisif',
+    category: 'Topic 2 · Narrative Craft',
+    description:
+      'Tell a rich, nuanced story about a moment that changed your outlook, using vivid details and subtext.',
+    aiRole: 'French radio documentary host',
+    userGoal: 'Weave atmosphere, emotion, and hindsight fluently at native pace.',
+    targetVocab: ['avec le recul', 'un déclic', 'contre toute attente', 'remettre en question', 'marquer un tournant'],
+    openingContext:
+      'Tu animes une émission de radio littéraire sur les moments charnières qui transforment une trajectoire.',
+  },
+  {
     id: 'fr-c1-debat-culture',
     language: 'fr-FR',
     cefrLevel: 'C1-C2',
+    order: 3,
     stage: 'fluency',
     title: 'Débat littéraire : Vitesse moderne vs Art de vivre',
-    category: 'Stage 4 · Fluent Mastery',
+    category: 'Topic 3 · Cultural Debate',
     description:
       'Debate work-life balance, literature, and modern technology at full native French speed with rich idioms.',
     aiRole: 'Eloquent cultural podcast host in Paris',
     userGoal: 'Defend a nuanced viewpoint fluently and weave in idiomatic French expressions.',
-    targetVocab: ['à vrai dire', 'd’un côté', 'en revanche', 'prendre du recul', 'nuancer'],
+    targetVocab: ['d’un côté', 'en revanche', 'prendre du recul', 'nuancer', 'au fond'],
     openingContext:
       'Tu animes un débat culturel en français sur l’impact de la technologie sur notre rapport au temps et à la lecture.',
+  },
+  {
+    id: 'fr-c1-critique-litteraire',
+    language: 'fr-FR',
+    cefrLevel: 'C1-C2',
+    order: 4,
+    stage: 'fluency',
+    title: 'Table ronde : Sous-entendus et style romanesque',
+    category: 'Topic 4 · Literary Mastery',
+    description:
+      'Critique narrative voice, irony, and literary tone at native conversational speed.',
+    aiRole: 'Chief editor of a French literary review',
+    userGoal: 'Analyze style and subtext seamlessly in natural French.',
+    targetVocab: ['le non-dit', 'lire entre les lignes', 'sonner juste', 'une plume', 'en filigrane'],
+    openingContext:
+      'Tu diriges une table ronde littéraire consacrée à la subtilité du style et aux personnages ambigus.',
   },
 ];
 

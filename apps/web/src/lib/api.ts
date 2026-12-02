@@ -84,6 +84,7 @@ export interface SessionRecord {
   confidence_mode: ConfidenceMode;
   session_mode: 'scenario' | 'material';
   sub_mode: string;
+  scenario_id?: string | null;
   title: string;
   active_context: string;
   target_vocab: string[];
@@ -165,6 +166,14 @@ export const api = {
     if (cefrLevel) qs.set('cefrLevel', cefrLevel);
     return request<{ scenarios: CuratedScenario[] }>(`/scenarios?${qs.toString()}`);
   },
+
+  getProgress: () => request<{ completedScenarioIds: string[] }>('/progress'),
+
+  setTopicCompleted: (scenarioId: string, completed: boolean, language?: LanguageCode) =>
+    request<{ completedScenarioIds: string[] }>(`/progress/${encodeURIComponent(scenarioId)}`, {
+      method: 'POST',
+      body: JSON.stringify({ completed, language }),
+    }),
 
   listMaterials: () => request<{ materials: MaterialSummary[] }>('/materials'),
 

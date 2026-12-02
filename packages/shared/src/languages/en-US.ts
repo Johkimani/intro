@@ -7,13 +7,15 @@ import type {
 } from '../types.js';
 
 const scenarios: CuratedScenario[] = [
+  // Beginner (A1-A2) — 4-step path
   {
     id: 'en-a1-pronunciation-bootcamp',
     language: 'en-US',
     cefrLevel: 'A1-A2',
+    order: 1,
     stage: 'pronunciation',
     title: 'Sound & Rhythm Bootcamp: Clear Enunciation',
-    category: 'Stage 1 · Pronunciation',
+    category: 'Topic 1 · Pronunciation',
     description:
       'Practice tricky English vowel contrasts, th-sounds, and word stress, then build them into short natural sentences.',
     aiRole: 'Patient phonetics and pronunciation coach',
@@ -23,12 +25,29 @@ const scenarios: CuratedScenario[] = [
       'You are guiding a beginner through clear American English pronunciation, starting with short sounds and word pairs before combining them into short everyday sentences.',
   },
   {
+    id: 'en-a1-greetings-intros',
+    language: 'en-US',
+    cefrLevel: 'A1-A2',
+    order: 2,
+    stage: 'sentences',
+    title: 'Warm Greetings & Introducing Yourself',
+    category: 'Topic 2 · First Sentences',
+    description:
+      'Meet someone new at a community event and practice natural small talk about where you are from and what you enjoy.',
+    aiRole: 'Friendly neighbor at a weekend community meetup',
+    userGoal: 'Introduce yourself, share 2 hobbies, and ask 1 follow-up question.',
+    targetVocab: ['nice to meet you', 'originally from', 'in my free time', 'right now', 'what about you'],
+    openingContext:
+      'You are a welcoming neighbor meeting the user at a casual local meetup. Keep sentences short, clear, and encouraging.',
+  },
+  {
     id: 'en-a1-morning-routine',
     language: 'en-US',
     cefrLevel: 'A1-A2',
+    order: 3,
     stage: 'sentences',
     title: 'Neighborhood Café & Daily Routine',
-    category: 'Stage 2 · First Sentences',
+    category: 'Topic 3 · Daily Sentences',
     description:
       'Order your morning drink and chat with a friendly barista about your typical weekday schedule.',
     aiRole: 'Warm, patient neighborhood café barista',
@@ -38,12 +57,31 @@ const scenarios: CuratedScenario[] = [
       'You are a friendly barista at Cornerstone Café. The user just walked up to the counter on a sunny weekday morning.',
   },
   {
+    id: 'en-a1-first-mini-story',
+    language: 'en-US',
+    cefrLevel: 'A1-A2',
+    order: 4,
+    stage: 'storytelling',
+    title: 'My Favorite Weekend Memory (Mini-Story)',
+    category: 'Topic 4 · First Story',
+    description:
+      'Connect 3–4 simple past sentences into your first short spoken story about a fun day out.',
+    aiRole: 'Encouraging friend asking about your weekend',
+    userGoal: 'Tell a clear 4-sentence story using "first", "then", and "after that".',
+    targetVocab: ['last weekend', 'first', 'then', 'after that', 'so happy'],
+    openingContext:
+      'You are a friendly conversation partner asking about the user’s favorite recent weekend or outing. Help them link simple sentences into a short story.',
+  },
+
+  // Intermediate (B1-B2) — 4-step path
+  {
     id: 'en-b1-memorable-trip',
     language: 'en-US',
     cefrLevel: 'B1-B2',
+    order: 1,
     stage: 'storytelling',
     title: 'Storytelling: An Unexpected Travel Twist',
-    category: 'Stage 3 · Storytelling',
+    category: 'Topic 1 · Storytelling',
     description:
       'Tell a friend over coffee about a trip or outing where plans changed unexpectedly.',
     aiRole: 'Curious, engaging friend catching up over coffee',
@@ -53,12 +91,45 @@ const scenarios: CuratedScenario[] = [
       'You are catching up with a friend who just came back from a memorable trip or weekend outing where something unexpected happened.',
   },
   {
+    id: 'en-b1-opinions-books-film',
+    language: 'en-US',
+    cefrLevel: 'B1-B2',
+    order: 2,
+    stage: 'sentences',
+    title: 'Sharing Opinions: Books, Films & Recommendations',
+    category: 'Topic 2 · Opinions & Nuance',
+    description:
+      'Recommend a favorite story or film, explain why its themes resonated, and compare perspectives.',
+    aiRole: 'Thoughtful friend looking for a great weekend recommendation',
+    userGoal: 'Explain what makes a story compelling using clear reasons and examples.',
+    targetVocab: ['what stood out', 'in my opinion', 'on the other hand', 'relatable', 'worth checking out'],
+    openingContext:
+      'You are asking a friend for a book, series, or film recommendation and probing gently into what made the characters or plot memorable.',
+  },
+  {
+    id: 'en-b1-solving-a-mixup',
+    language: 'en-US',
+    cefrLevel: 'B1-B2',
+    order: 3,
+    stage: 'storytelling',
+    title: 'Handling an Unexpected Mix-Up',
+    category: 'Topic 3 · Problem Solving',
+    description:
+      'Explain a hotel or delivery mix-up clearly, negotiate a fair solution, and stay polite under pressure.',
+    aiRole: 'Helpful customer-care supervisor ready to resolve an issue',
+    userGoal: 'Explain the timeline of the problem clearly and propose a practical solution.',
+    targetVocab: ['there seems to be', 'as far as I know', 'inconvenient', 'sort this out', 'work for me'],
+    openingContext:
+      'You are a customer-care supervisor handling an inquiry about a reservation or delivery mix-up. Listen carefully and respond naturally.',
+  },
+  {
     id: 'en-b1-remote-work-opinion',
     language: 'en-US',
     cefrLevel: 'B1-B2',
-    stage: 'storytelling',
+    order: 4,
+    stage: 'fluency',
     title: 'Team Sync: Remote vs. In-Office Culture',
-    category: 'Stage 3 · Connected Ideas',
+    category: 'Topic 4 · Connected Debate',
     description:
       'Share your perspective in a product team discussion about hybrid work policies.',
     aiRole: 'Collaborative team lead gathering honest feedback',
@@ -67,13 +138,16 @@ const scenarios: CuratedScenario[] = [
     openingContext:
       'You are a collaborative team lead conducting an informal 1-on-1 check-in about how the company hybrid work policy is working.',
   },
+
+  // Advanced (C1-C2) — 4-step path
   {
     id: 'en-c1-salary-negotiation',
     language: 'en-US',
     cefrLevel: 'C1-C2',
+    order: 1,
     stage: 'fluency',
     title: 'Executive Compensation & Scope Negotiation',
-    category: 'Stage 4 · Fluent Mastery',
+    category: 'Topic 1 · Negotiation',
     description:
       'Negotiate role scope, equity, and base compensation after receiving a senior job offer.',
     aiRole: 'Thoughtful VP of Talent / Hiring Executive',
@@ -83,12 +157,29 @@ const scenarios: CuratedScenario[] = [
       'You are the VP of People at a high-growth tech company. You just extended a strong senior offer and are on a call to discuss their counter-proposal.',
   },
   {
+    id: 'en-c1-narrative-turning-point',
+    language: 'en-US',
+    cefrLevel: 'C1-C2',
+    order: 2,
+    stage: 'storytelling',
+    title: 'The Turning Point: High-Craft Storytelling',
+    category: 'Topic 2 · Narrative Craft',
+    description:
+      'Tell a gripping story about a high-stakes decision or turning point using vivid sensory detail and pacing.',
+    aiRole: 'Documentary interviewer capturing personal turning points',
+    userGoal: 'Use vivid imagery, dramatic pacing, and reflective commentary.',
+    targetVocab: ['in hindsight', 'watershed moment', 'second-guess', 'silver lining', 'set in motion'],
+    openingContext:
+      'You are interviewing the user for an audio documentary about pivotal moments that reshaped someone’s career or worldview.',
+  },
+  {
     id: 'en-c1-ai-ethics-debate',
     language: 'en-US',
     cefrLevel: 'C1-C2',
+    order: 3,
     stage: 'fluency',
     title: 'Policy Debate: Creativity in the Age of AI',
-    category: 'Stage 4 · Debate & Rhetoric',
+    category: 'Topic 3 · Debate & Rhetoric',
     description:
       'Debate whether generative AI expands human creativity or homogenizes artistic voice.',
     aiRole: 'Sharp, respectful literary critic & podcast host',
@@ -96,6 +187,22 @@ const scenarios: CuratedScenario[] = [
     targetVocab: ['homogenize', 'democratize', 'double-edged sword', 'nuance', 'trade-off'],
     openingContext:
       'You are hosting a live cultural roundtable podcast exploring whether AI tools elevate or dilute human storytelling.',
+  },
+  {
+    id: 'en-c1-literary-critique',
+    language: 'en-US',
+    cefrLevel: 'C1-C2',
+    order: 4,
+    stage: 'fluency',
+    title: 'Editorial Roundtable: Unreliable Narrators',
+    category: 'Topic 4 · Literary Mastery',
+    description:
+      'Analyze how ambiguity, subtext, and unreliable narration transform the reader’s trust.',
+    aiRole: 'Senior literary magazine editor',
+    userGoal: 'Synthesize complex ideas effortlessly with idiomatic literary vocabulary.',
+    targetVocab: ['subtext', 'read between the lines', 'compelling', 'ambiguity', 'ring true'],
+    openingContext:
+      'You are leading a lively literary editorial roundtable discussing why imperfect or unreliable narrators stay with readers long after the final page.',
   },
 ];
 

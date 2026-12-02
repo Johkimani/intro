@@ -103,3 +103,65 @@ profileRouter.patch('/profile', requireAuth, async (req: AuthenticatedRequest, r
     res.status(500).json({ error: 'Failed to update profile' });
   }
 });
+
+const toggleTopicSchema = z.object({
+  completed: z.boolean().default(true),
+  language: z.enum(['en-US', 'fr-FR', 'ko-KR', 'nl-NL']).optional(),
+});
+
+profileRouter.get('/progress', requireAuth, async (req: AuthenticatedRequest, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT scenario_id FROM user_topic_progress WHERE user_id = $1 AND completed = true`,
+      [req.userId]
+    );
+    res.json({ completedScenarioIds: result.rows.map((r) => r.scenario_id as string) });
+  } catch (err) {
+    console.error('[progress/get]', err);
+    res.status(500).json({ error: 'Failed to load topic progress' });
+  }
+});
+
+profileRouter.post('/progress/:scenarioId', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const parsed = toggleTopicSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid progress payload' });
+    return;
+  }
+
+  const scenarioId = String(req.params.scenarioId || '').trim();
+  if (!scenarioId) {
+    res.status(400).json({ error: 'scenarioId is required' });
+    return;
+  }
+
+  try {
+    const user = await getUserProfileById(req.userId!);
+    const language = parsed.data.language ?? user?.targetLanguage ?? 'en-US';
+
+    if (parsed.data.completed) {
+      await pool.query(
+        `INSERT INTO user_topic_progress (user_id, language, scenario_id, completed, completed_at)
+         VALUES ($1, $2, $3, true, now())
+         ON CONFLICT (user_id, scenario_id) DO UPDATE SET
+           completed = true,
+           completed_at = now()`,
+        [req.userId, language, scenarioId]
+      );
+    } else {
+      await pool.query(
+        `DELETE FROM user_topic_progress WHERE user_id = $1 AND scenario_id = $2`,
+        [req.userId, scenarioId]
+      );
+    }
+
+    const updated = await pool.query(
+      `SELECT scenario_id FROM user_topic_progress WHERE user_id = $1 AND completed = true`,
+      [req.userId]
+    );
+    res.json({ completedScenarioIds: updated.rows.map((r) => r.scenario_id as string) });
+  } catch (err) {
+    console.error('[progress/post]', err);
+    res.status(500).json({ error: 'Failed to update topic progress' });
+  }
+});

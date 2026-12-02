@@ -19,6 +19,7 @@ export const nlNLPack: LanguagePack = {
       id: 'nl-a1-koffie',
       language: 'nl-NL',
       cefrLevel: 'A1-A2',
+      order: 1,
       stage: 'sentences',
       title: 'Koffie bestellen op het terras',
       category: 'Daily Life',

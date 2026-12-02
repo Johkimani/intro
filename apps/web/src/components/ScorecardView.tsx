@@ -1,25 +1,72 @@
-import type { ScorecardData } from '@fluency/shared';
+import type { LanguageCode, ScorecardData } from '@fluency/shared';
 import { ArrowLeft, ArrowUpRight, Award, CheckCircle2, Clock, Gauge, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { api } from '../lib/api';
 
 interface ScorecardViewProps {
   title: string;
   scorecard: ScorecardData;
+  scenarioId?: string | null;
+  language?: LanguageCode;
   onBack: () => void;
 }
 
-export function ScorecardView({ title, scorecard, onBack }: ScorecardViewProps) {
+export function ScorecardView({
+  title,
+  scorecard,
+  scenarioId,
+  language,
+  onBack,
+}: ScorecardViewProps) {
   const fillerEntries = Object.entries(scorecard.fillerBreakdown || {});
+  const [topicCompleted, setTopicCompleted] = useState(false);
+  const [savingComplete, setSavingComplete] = useState(false);
+
+  async function handleMarkTopicDone() {
+    if (!scenarioId || topicCompleted) return;
+    setSavingComplete(true);
+    try {
+      await api.setTopicCompleted(scenarioId, true, language);
+      setTopicCompleted(true);
+    } finally {
+      setSavingComplete(false);
+    }
+  }
 
   return (
     <div className="space-y-5 pb-10">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5A54] hover:text-[#161513] cursor-pointer"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Practice</span>
-      </button>
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5A54] hover:text-[#161513] cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Practice</span>
+        </button>
+
+        {scenarioId && (
+          <button
+            type="button"
+            onClick={handleMarkTopicDone}
+            disabled={savingComplete || topicCompleted}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+              topicCompleted
+                ? 'bg-[#2B5B4E] text-white'
+                : 'bg-[#2B5B4E]/12 text-[#2B5B4E] hover:bg-[#2B5B4E]/20'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>
+              {topicCompleted
+                ? 'Topic Completed'
+                : savingComplete
+                  ? 'Saving...'
+                  : 'Mark Topic Complete'}
+            </span>
+          </button>
+        )}
+      </div>
 
       <div className="rounded-3xl bg-[#161513] text-[#FAF8F5] p-6">
         <div className="flex items-start justify-between gap-4">
