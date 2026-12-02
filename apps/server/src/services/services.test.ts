@@ -117,4 +117,20 @@ test('computeSpeechMetrics detects French accented and Korean Hangul fillers', (
     음: 1,
     어: 1,
   });
+
+  const jaMetrics = computeSpeechMetrics({
+    language: 'ja-JP',
+    durationSeconds: 60,
+    userTurns: [
+      {
+        transcript: 'えっと、アニメが大好きです。あの、すごくおもしろいです！',
+        wordCount: 2,
+      },
+    ],
+  });
+  assert.ok(jaMetrics.totalUserWords >= 8, `Expected Japanese segmented word count >= 8, got ${jaMetrics.totalUserWords}`);
+  assert.deepEqual(jaMetrics.fillerBreakdown, {
+    えっと: 1,
+    あの: 1,
+  });
 });

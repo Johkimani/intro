@@ -14,7 +14,7 @@ export const profileRouter = Router();
 
 const updateProfileSchema = z.object({
   displayName: z.string().min(1).max(60).optional(),
-  targetLanguage: z.enum(['en-US', 'fr-FR', 'ko-KR', 'nl-NL']).optional(),
+  targetLanguage: z.enum(['en-US', 'fr-FR', 'ko-KR', 'ja-JP', 'nl-NL']).optional(),
   cefrLevel: z.enum(['A1-A2', 'B1-B2', 'C1-C2']).optional(),
   confidenceMode: z.enum(['gentle', 'balanced', 'strict']).optional(),
   preferredVoice: z.string().min(1).max(40).optional(),
@@ -65,7 +65,7 @@ profileRouter.patch('/profile', requireAuth, async (req: AuthenticatedRequest, r
   const data = parsed.data;
   if (data.targetLanguage && !getLanguagePack(data.targetLanguage).enabled) {
     res.status(400).json({
-      error: `${data.targetLanguage} is not enabled yet. Active languages: en-US, fr-FR, ko-KR.`,
+      error: `${data.targetLanguage} is not enabled yet. Active languages: en-US, fr-FR, ko-KR, ja-JP.`,
     });
     return;
   }
@@ -106,7 +106,7 @@ profileRouter.patch('/profile', requireAuth, async (req: AuthenticatedRequest, r
 
 const toggleTopicSchema = z.object({
   completed: z.boolean().default(true),
-  language: z.enum(['en-US', 'fr-FR', 'ko-KR', 'nl-NL']).optional(),
+  language: z.enum(['en-US', 'fr-FR', 'ko-KR', 'ja-JP', 'nl-NL']).optional(),
 });
 
 profileRouter.get('/progress', requireAuth, async (req: AuthenticatedRequest, res) => {

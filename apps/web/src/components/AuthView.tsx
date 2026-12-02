@@ -83,8 +83,8 @@ export function AuthView({ onAuthenticated, upgradeMode, onCancelUpgrade }: Auth
             : 'Speak naturally. Discuss what you read.'}
         </h1>
         <p className="mt-2.5 text-sm text-[#5E5A54] leading-relaxed">
-          Real-time Gemini Live voice coaching in English, French, and Korean—guiding you from
-          first pronunciation to fluent storytelling and book discussions.
+          Real-time Gemini Live voice coaching in English, French, Korean, and Japanese—guiding you
+          from alphabets and sounds to fluent storytelling.
         </p>
 
         {wakingServer && (

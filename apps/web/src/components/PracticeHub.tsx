@@ -95,6 +95,14 @@ Chaque matin à sept heures, Camille ouvre les volets en bois de sa petite libra
 
 "천천히 소리 내어 읽어 보면, 새로운 언어도 금방 친숙해져요." 지수가 웃으며 말했습니다.`,
   },
+  'ja-JP': {
+    title: '放課後のアニメ部 (After-School Anime Club)',
+    text: `第1章 — 放課後の部室
+
+放課後のチャイムが鳴ると、ハルカは急いで三階のアニメ部の部屋へ向かいます。窓からは夕焼けのオレンジ色の光が差し込み、机の上には新しいスケッチブックが置かれています。
+
+「すごい！このキャラクターの表情、ほんとうに生き生きしてるね。」先輩のケンジが笑いながら言いました。「ことばも同じだよ。声に出してまねしてみると、ぐっと楽しくなるんだ。」`,
+  },
   'nl-NL': {
     title: 'Sample Excerpt',
     text: 'Chapter 1\n\nA short reading excerpt for discussion.',

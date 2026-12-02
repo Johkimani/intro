@@ -4,7 +4,7 @@ A mobile-first, PWA-ready voice fluency coach and reading companion built with R
 
 ## Architecture
 
-- `packages/shared` (`@fluency/shared`): Language-modular registry with 3 core active languages (`en-US`, `fr-FR`, `ko-KR`; `nl-NL` ready as a future config), CEFR rubrics, beginner pronunciation-to-storytelling progression, confidence mode rules (`gentle`, `balanced`, `strict`), curated scenarios, and prompt builders.
+- `packages/shared` (`@fluency/shared`): Language-modular registry with 4 core active languages (`en-US`, `fr-FR`, `ko-KR`, and anime-inspired `ja-JP`; `nl-NL` ready as a future config), CEFR rubrics, alphabet/numbers foundations, beginner pronunciation-to-storytelling progression, confidence mode rules (`gentle`, `balanced`, `strict`), curated scenarios, and prompt builders.
 - `apps/server` (`@fluency/server`): Express REST API (JWT + Guest auth, calibration, `.pdf`/`.epub`/`.txt`/paste parsing & chunking, `pgvector` embeddings, Pre-Session Prep Cards, Post-Session Scorecards) + `/ws/coach` WebSocket proxy to Gemini Live API.
 - `apps/web` (`@fluency/web`): Mobile-first React PWA with `AudioWorklet` 16kHz PCM mic capture, 24kHz gapless playback with barge-in interruption clearing, Push-to-Talk & text fallback, and Fluency Scorecards.
 

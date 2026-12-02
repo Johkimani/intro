@@ -6,17 +6,33 @@ import {
 } from './en-US.js';
 
 const scenarios: CuratedScenario[] = [
-  // Beginner (A1-A2) — 4-step path
+  // Beginner (A1-A2) — 5-step path
   {
-    id: 'ko-a1-pronunciation-bootcamp',
+    id: 'ko-a1-hangul-numbers',
     language: 'ko-KR',
     cefrLevel: 'A1-A2',
     order: 1,
     stage: 'pronunciation',
-    title: '발음 첫걸음 : Korean Sounds & Polite Endings',
-    category: 'Topic 1 · Pronunciation',
+    title: '한글과 숫자 : Hangul Building Blocks & Numbers',
+    category: 'Topic 1 · Alphabet & Numbers',
     description:
-      'Start from zero: learn clean Korean vowel & consonant sounds (plain vs aspirated), syllable timing, and polite "-요" greetings by repeating aloud.',
+      'Discover how Korean consonants (ㄱ,ㄴ,ㅁ) and vowels (ㅏ,ㅓ,ㅗ,ㅜ) snap together into word blocks, plus practice numbers 1–10!',
+    aiRole: 'Patient Korean Hangul & numbers coach with clear English explanations',
+    userGoal: 'Build 3 simple syllable words from Hangul sounds and count 1–10 aloud.',
+    targetVocab: ['하나, 둘, 셋', '일, 이, 삼', '가나다', '한글', '몇 개'],
+    openingContext:
+      'You are teaching a beginner how Hangul works like Lego blocks (consonant + vowel = syllable like 가, 나, 바, 사) and how to pronounce Korean numbers 1 to 10 (both 하나/둘/셋 for counting and 일/이/삼 for prices/dates). Model slowly and have them repeat.',
+  },
+  {
+    id: 'ko-a1-pronunciation-bootcamp',
+    language: 'ko-KR',
+    cefrLevel: 'A1-A2',
+    order: 2,
+    stage: 'pronunciation',
+    title: '발음 첫걸음 : Korean Sounds & Polite Endings',
+    category: 'Topic 2 · Pronunciation',
+    description:
+      'Learn clean Korean vowel & consonant sounds (plain vs aspirated), syllable timing, and polite "-요" greetings by repeating aloud.',
     aiRole: 'Patient Korean pronunciation coach using clear English guidance & romanization',
     userGoal: 'Pronounce 5 foundational Korean greetings/expressions clearly and say your first 2-word sentence.',
     targetVocab: ['안녕하세요', '감사합니다', '저는', '좋아요', '천천히'],
@@ -27,10 +43,10 @@ const scenarios: CuratedScenario[] = [
     id: 'ko-a1-self-intro',
     language: 'ko-KR',
     cefrLevel: 'A1-A2',
-    order: 2,
+    order: 3,
     stage: 'sentences',
     title: '자기소개 : Introducing Yourself & Hobbies',
-    category: 'Topic 2 · First Sentences',
+    category: 'Topic 3 · First Sentences',
     description:
       'Put basic Korean words together to say your name, what you like, and ask someone a friendly question.',
     aiRole: 'Friendly language partner in Seoul speaking slowly',
@@ -43,10 +59,10 @@ const scenarios: CuratedScenario[] = [
     id: 'ko-a1-cafe-sentences',
     language: 'ko-KR',
     cefrLevel: 'A1-A2',
-    order: 3,
+    order: 4,
     stage: 'sentences',
     title: '서울 카페 주문 : Ordering & Daily Sentences',
-    category: 'Topic 3 · Daily Sentences',
+    category: 'Topic 4 · Daily Sentences',
     description:
       'Move from single words to complete polite sentences in a Seoul café ("주세요", "있어요", "맛있어요").',
     aiRole: 'Warm, patient barista at a cozy café in Seoul',
@@ -59,10 +75,10 @@ const scenarios: CuratedScenario[] = [
     id: 'ko-a1-mini-story',
     language: 'ko-KR',
     cefrLevel: 'A1-A2',
-    order: 4,
+    order: 5,
     stage: 'storytelling',
     title: '오늘 하루 : My First 3-Sentence Story',
-    category: 'Topic 4 · First Story',
+    category: 'Topic 5 · First Story',
     description:
       'Combine morning, afternoon, and evening actions into your very first connected Korean mini-story.',
     aiRole: 'Encouraging Korean tutor guiding your first mini-story',

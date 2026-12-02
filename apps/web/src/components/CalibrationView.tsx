@@ -63,8 +63,8 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
           {isOnboarding ? 'Tune your speaking coach' : 'Your fluency profile'}
         </h2>
         <p className="text-sm text-[#5E5A54] mt-1">
-          Choose English, French, or Korean. Your coach adapts speaking speed, pronunciation help,
-          and error correction style in real time.
+          Choose English, French, Korean, or Japanese. Your coach adapts speaking speed,
+          pronunciation help, and error correction style in real time.
         </p>
       </div>
 
@@ -116,6 +116,16 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
             );
           })}
         </div>
+        {targetLanguage === 'ja-JP' && (
+          <div className="rounded-2xl bg-[#D95D39]/8 border border-[#D95D39]/25 p-3.5 flex items-start gap-2.5">
+            <Sparkles className="w-4 h-4 text-[#D95D39] shrink-0 mt-0.5" />
+            <div className="text-xs text-[#161513] leading-relaxed">
+              <span className="font-semibold text-[#D95D39]">Anime-Inspired Tutoring Active:</span>{' '}
+              Learn with energetic anime-club senpai coaching, expressive phrases, and clear notes
+              on casual anime speech vs. polite everyday Japanese.
+            </div>
+          </div>
+        )}
       </section>
 
       {/* CEFR Level */}

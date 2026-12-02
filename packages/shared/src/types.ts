@@ -1,4 +1,4 @@
-export type LanguageCode = 'en-US' | 'fr-FR' | 'ko-KR' | 'nl-NL';
+export type LanguageCode = 'en-US' | 'fr-FR' | 'ko-KR' | 'ja-JP' | 'nl-NL';
 
 export type CefrLevel = 'A1-A2' | 'B1-B2' | 'C1-C2';
 

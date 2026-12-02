@@ -1,6 +1,7 @@
 import type { CefrLevel, LanguageCode, LanguagePack } from '../types.js';
 import { enUSPack } from './en-US.js';
 import { frFRPack } from './fr-FR.js';
+import { jaJPPack } from './ja-JP.js';
 import { koKRPack } from './ko-KR.js';
 import { nlNLPack } from './nl-NL.js';
 
@@ -8,6 +9,7 @@ const LANGUAGE_PACKS: Record<LanguageCode, LanguagePack> = {
   'en-US': enUSPack,
   'fr-FR': frFRPack,
   'ko-KR': koKRPack,
+  'ja-JP': jaJPPack,
   'nl-NL': nlNLPack,
 };
 

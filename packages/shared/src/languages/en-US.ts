@@ -7,15 +7,31 @@ import type {
 } from '../types.js';
 
 const scenarios: CuratedScenario[] = [
-  // Beginner (A1-A2) — 4-step path
+  // Beginner (A1-A2) — 5-step path
   {
-    id: 'en-a1-pronunciation-bootcamp',
+    id: 'en-a1-alphabet-numbers',
     language: 'en-US',
     cefrLevel: 'A1-A2',
     order: 1,
     stage: 'pronunciation',
+    title: 'Alphabet Phonics, Word Building & Numbers',
+    category: 'Topic 1 · Alphabet & Numbers',
+    description:
+      'Practice English letter sounds (vowels vs. consonants), how letters combine into everyday words, spelling your name, and counting 1–20.',
+    aiRole: 'Patient English foundations & phonics coach',
+    userGoal: 'Sound out key letters, spell 2 words aloud, and use numbers 1–20 in simple phrases.',
+    targetVocab: ['spell that', 'vowel', 'thirteen', 'twenty', 'how many'],
+    openingContext:
+      'You are teaching a beginner English letter sounds, how simple words are built from letters, spelling aloud, and using numbers 1 to 20 clearly (including tricky pairs like 13 vs 30).',
+  },
+  {
+    id: 'en-a1-pronunciation-bootcamp',
+    language: 'en-US',
+    cefrLevel: 'A1-A2',
+    order: 2,
+    stage: 'pronunciation',
     title: 'Sound & Rhythm Bootcamp: Clear Enunciation',
-    category: 'Topic 1 · Pronunciation',
+    category: 'Topic 2 · Pronunciation',
     description:
       'Practice tricky English vowel contrasts, th-sounds, and word stress, then build them into short natural sentences.',
     aiRole: 'Patient phonetics and pronunciation coach',
@@ -28,10 +44,10 @@ const scenarios: CuratedScenario[] = [
     id: 'en-a1-greetings-intros',
     language: 'en-US',
     cefrLevel: 'A1-A2',
-    order: 2,
+    order: 3,
     stage: 'sentences',
     title: 'Warm Greetings & Introducing Yourself',
-    category: 'Topic 2 · First Sentences',
+    category: 'Topic 3 · First Sentences',
     description:
       'Meet someone new at a community event and practice natural small talk about where you are from and what you enjoy.',
     aiRole: 'Friendly neighbor at a weekend community meetup',
@@ -44,10 +60,10 @@ const scenarios: CuratedScenario[] = [
     id: 'en-a1-morning-routine',
     language: 'en-US',
     cefrLevel: 'A1-A2',
-    order: 3,
+    order: 4,
     stage: 'sentences',
     title: 'Neighborhood Café & Daily Routine',
-    category: 'Topic 3 · Daily Sentences',
+    category: 'Topic 4 · Daily Sentences',
     description:
       'Order your morning drink and chat with a friendly barista about your typical weekday schedule.',
     aiRole: 'Warm, patient neighborhood café barista',
@@ -60,10 +76,10 @@ const scenarios: CuratedScenario[] = [
     id: 'en-a1-first-mini-story',
     language: 'en-US',
     cefrLevel: 'A1-A2',
-    order: 4,
+    order: 5,
     stage: 'storytelling',
     title: 'My Favorite Weekend Memory (Mini-Story)',
-    category: 'Topic 4 · First Story',
+    category: 'Topic 5 · First Story',
     description:
       'Connect 3–4 simple past sentences into your first short spoken story about a fun day out.',
     aiRole: 'Encouraging friend asking about your weekend',

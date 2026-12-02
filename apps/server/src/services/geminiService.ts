@@ -230,6 +230,17 @@ export async function generatePrepCard(params: {
   };
 }
 
+function countSpokenWords(text: string, language: LanguageCode): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  if (language === 'ja-JP') {
+    const segmenter = new Intl.Segmenter('ja', { granularity: 'word' });
+    const count = Array.from(segmenter.segment(trimmed)).filter((s) => s.isWordLike).length;
+    return count || trimmed.split(/\s+/).length;
+  }
+  return trimmed.split(/\s+/).length;
+}
+
 export function computeSpeechMetrics(params: {
   language: LanguageCode;
   userTurns: Array<{ transcript: string; wordCount: number }>;
@@ -243,7 +254,11 @@ export function computeSpeechMetrics(params: {
   const pack = getLanguagePack(params.language);
   const combined = params.userTurns.map((t) => t.transcript).join(' ').toLowerCase();
   const totalUserWords = params.userTurns.reduce(
-    (sum, t) => sum + (t.wordCount || (t.transcript.trim() ? t.transcript.trim().split(/\s+/).length : 0)),
+    (sum, t) =>
+      sum +
+      (params.language === 'ja-JP'
+        ? countSpokenWords(t.transcript, params.language)
+        : t.wordCount || countSpokenWords(t.transcript, params.language)),
     0
   );
 
@@ -253,16 +268,40 @@ export function computeSpeechMetrics(params: {
   const fillerBreakdown: Record<string, number> = {};
   let fillerCount = 0;
 
-  for (const filler of pack.fillerWords) {
-    const escaped = filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(
-      `(?<=^|[\\s.,!?;:"'()\\-])${escaped}(?=$|[\\s.,!?;:"'()\\-])`,
-      'giu'
-    );
-    const matches = combined.match(regex);
-    if (matches && matches.length > 0) {
-      fillerBreakdown[filler] = matches.length;
-      fillerCount += matches.length;
+  if (params.language === 'ja-JP') {
+    const segmenter = new Intl.Segmenter('ja', { granularity: 'word' });
+    const tokens = Array.from(segmenter.segment(combined))
+      .filter((s) => s.isWordLike)
+      .map((s) => s.segment);
+    for (const filler of pack.fillerWords) {
+      if (filler.length >= 3) {
+        const escaped = filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(?<=^|[\\s、。.,!?;:"'()\\-])${escaped}`, 'gu');
+        const hits = combined.match(regex)?.length ?? 0;
+        if (hits > 0) {
+          fillerBreakdown[filler] = hits;
+          fillerCount += hits;
+        }
+      } else {
+        const hits = tokens.filter((tok) => tok === filler).length;
+        if (hits > 0) {
+          fillerBreakdown[filler] = hits;
+          fillerCount += hits;
+        }
+      }
+    }
+  } else {
+    for (const filler of pack.fillerWords) {
+      const escaped = filler.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(
+        `(?<=^|[\\s.,!?;:"'()\\-])${escaped}(?=$|[\\s.,!?;:"'()\\-])`,
+        'giu'
+      );
+      const matches = combined.match(regex);
+      if (matches && matches.length > 0) {
+        fillerBreakdown[filler] = matches.length;
+        fillerCount += matches.length;
+      }
     }
   }
 

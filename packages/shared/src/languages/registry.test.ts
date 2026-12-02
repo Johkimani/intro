@@ -2,21 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getLanguagePack, getScenariosForLanguage, listLanguagePacks } from './registry.js';
 
-test('listLanguagePacks exposes en-US, fr-FR, and ko-KR as core active languages', () => {
+test('listLanguagePacks exposes en-US, fr-FR, ko-KR, and ja-JP as core active languages', () => {
   const packs = listLanguagePacks();
   const en = packs.find((p) => p.code === 'en-US');
   const fr = packs.find((p) => p.code === 'fr-FR');
   const ko = packs.find((p) => p.code === 'ko-KR');
+  const ja = packs.find((p) => p.code === 'ja-JP');
   const nl = packs.find((p) => p.code === 'nl-NL');
 
   assert.equal(en?.enabled, true);
   assert.equal(fr?.enabled, true);
   assert.equal(ko?.enabled, true);
+  assert.equal(ja?.enabled, true);
   assert.equal(nl?.enabled, false);
 });
 
-test('each core language covers ordered topics across all CEFR levels', () => {
-  for (const code of ['en-US', 'fr-FR', 'ko-KR'] as const) {
+test('each core language covers alphabet/numbers foundation and ordered topics across all CEFR levels', () => {
+  for (const code of ['en-US', 'fr-FR', 'ko-KR', 'ja-JP'] as const) {
     const all = getScenariosForLanguage(code);
     const stages = new Set(all.map((s) => s.stage));
     assert.ok(stages.has('pronunciation'), `${code} missing pronunciation scenario`);
@@ -24,7 +26,18 @@ test('each core language covers ordered topics across all CEFR levels', () => {
     assert.ok(stages.has('storytelling'), `${code} missing storytelling scenario`);
     assert.ok(stages.has('fluency'), `${code} missing fluency scenario`);
 
-    for (const level of ['A1-A2', 'B1-B2', 'C1-C2'] as const) {
+    const a1 = getScenariosForLanguage(code, 'A1-A2');
+    assert.equal(a1.length, 5, `${code} A1-A2 should have 5 ordered topics including Alphabet & Numbers`);
+    assert.deepEqual(
+      a1.map((t) => t.order),
+      [1, 2, 3, 4, 5]
+    );
+    assert.ok(
+      a1[0].category.includes('Alphabet & Numbers'),
+      `${code} Topic 1 should be Alphabet & Numbers`
+    );
+
+    for (const level of ['B1-B2', 'C1-C2'] as const) {
       const levelTopics = getScenariosForLanguage(code, level);
       assert.equal(levelTopics.length, 4, `${code} ${level} should have 4 ordered topics`);
       assert.deepEqual(
@@ -35,7 +48,7 @@ test('each core language covers ordered topics across all CEFR levels', () => {
   }
 });
 
-test('buildCoachSystemPrompt injects beginner pronunciation bridge for French and Korean', () => {
+test('buildCoachSystemPrompt injects beginner pronunciation bridge and Japanese anime-style tutoring', () => {
   const frPrompt = getLanguagePack('fr-FR').buildCoachSystemPrompt({
     cefrLevel: 'A1-A2',
     confidenceMode: 'gentle',
@@ -61,4 +74,17 @@ test('buildCoachSystemPrompt injects beginner pronunciation bridge for French an
   assert.ok(koPrompt.includes('Korean (ko-KR)'));
   assert.ok(koPrompt.includes('syllable-by-syllable'));
   assert.ok(koPrompt.includes('안녕하세요, 감사합니다'));
+
+  const jaPrompt = getLanguagePack('ja-JP').buildCoachSystemPrompt({
+    cefrLevel: 'A1-A2',
+    confidenceMode: 'gentle',
+    sessionMode: 'scenario',
+    subMode: 'scenario_roleplay',
+    materialTitle: 'アニメ風発音',
+    activeChapterContext: 'Teach expressive anime phrases and polite forms.',
+    targetVocabList: ['すごい', 'だいじょうぶ'],
+  });
+  assert.ok(jaPrompt.includes('Japanese (ja-JP)'));
+  assert.ok(jaPrompt.includes('ANIME-INSPIRED TUTORING STYLE'));
+  assert.ok(jaPrompt.includes('すごい, だいじょうぶ'));
 });

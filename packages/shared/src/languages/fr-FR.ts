@@ -6,15 +6,31 @@ import {
 } from './en-US.js';
 
 const scenarios: CuratedScenario[] = [
-  // Beginner (A1-A2) — 4-step path
+  // Beginner (A1-A2) — 5-step path
   {
-    id: 'fr-a1-pronunciation-bootcamp',
+    id: 'fr-a1-alphabet-numbers',
     language: 'fr-FR',
     cefrLevel: 'A1-A2',
     order: 1,
     stage: 'pronunciation',
+    title: 'L’alphabet, les syllabes & les nombres (1–20)',
+    category: 'Topic 1 · Alphabet & Numbers',
+    description:
+      'Learn French letter names & accent marks (é, è, ç), how letters blend into simple words (chat, eau, pain), and count 1–20 aloud.',
+    aiRole: 'Warm French foundations coach using simple English tips',
+    userGoal: 'Pronounce key French letters/vowel blends, spell a short word, and count items 1–20.',
+    targetVocab: ['un, deux, trois', 'dix', 'vingt', 'comment ça s’écrit', 'accent aigu'],
+    openingContext:
+      'You are teaching a beginner the French alphabet, accents, how letters combine into simple words (like eau = "o", pain = nasal), and numbers 1 to 20. Model slowly and ask the user to repeat.',
+  },
+  {
+    id: 'fr-a1-pronunciation-bootcamp',
+    language: 'fr-FR',
+    cefrLevel: 'A1-A2',
+    order: 2,
+    stage: 'pronunciation',
     title: 'Prononciation : Sons clés & Liaison douce',
-    category: 'Topic 1 · Pronunciation',
+    category: 'Topic 2 · Pronunciation',
     description:
       'Master essential French sounds (u vs ou, nasal vowels on/an/in, silent final letters) and repeat short phrases step by step.',
     aiRole: 'Warm French phonetics coach using simple English hints',
@@ -27,10 +43,10 @@ const scenarios: CuratedScenario[] = [
     id: 'fr-a1-presentations',
     language: 'fr-FR',
     cefrLevel: 'A1-A2',
-    order: 2,
+    order: 3,
     stage: 'sentences',
     title: 'Se présenter : Parler de soi simplement',
-    category: 'Topic 2 · First Sentences',
+    category: 'Topic 3 · First Sentences',
     description:
       'Introduce yourself, say where you live, and share one thing you like using clear beginner sentence frames.',
     aiRole: 'Friendly new acquaintance at a French language café',
@@ -43,10 +59,10 @@ const scenarios: CuratedScenario[] = [
     id: 'fr-a1-boulangerie',
     language: 'fr-FR',
     cefrLevel: 'A1-A2',
-    order: 3,
+    order: 4,
     stage: 'sentences',
     title: 'À la boulangerie : Commander & Politesse',
-    category: 'Topic 3 · Daily Sentences',
+    category: 'Topic 4 · Daily Sentences',
     description:
       'Turn individual French words into polite full sentences while ordering pastries and chatting about your morning.',
     aiRole: 'Friendly neighborhood Parisian baker',
@@ -59,10 +75,10 @@ const scenarios: CuratedScenario[] = [
     id: 'fr-a1-petite-histoire',
     language: 'fr-FR',
     cefrLevel: 'A1-A2',
-    order: 4,
+    order: 5,
     stage: 'storytelling',
     title: 'Ma petite histoire du week-end',
-    category: 'Topic 4 · First Story',
+    category: 'Topic 5 · First Story',
     description:
       'Link 3–4 simple French sentences together to tell a mini-story about what you did yesterday.',
     aiRole: 'Supportive French friend curious about your day',
