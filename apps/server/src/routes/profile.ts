@@ -9,6 +9,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../db/pool.js';
 import { getUserProfileById, requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
+import { generateVoicePreview } from '../services/geminiService.js';
 
 export const profileRouter = Router();
 
@@ -22,6 +23,18 @@ const updateProfileSchema = z.object({
 
 profileRouter.get('/languages', (_req, res) => {
   res.json({ languages: listLanguagePacks() });
+});
+
+profileRouter.get('/voices/preview', requireAuth, async (req, res) => {
+  const language = (req.query.language as LanguageCode | undefined) ?? 'en-US';
+  const voice = String(req.query.voice ?? 'Kore').trim();
+  try {
+    const preview = await generateVoicePreview({ language, voice });
+    res.json(preview);
+  } catch (err) {
+    console.error('[voices/preview]', err);
+    res.status(500).json({ error: 'Failed to generate voice preview' });
+  }
 });
 
 profileRouter.get('/scenarios', (req, res) => {

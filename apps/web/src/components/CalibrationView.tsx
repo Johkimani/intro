@@ -6,17 +6,28 @@ import {
   type LanguageCode,
   type UserProfile,
 } from '@fluency/shared';
-import { Check, Globe, ShieldCheck, Sparkles, Volume2 } from 'lucide-react';
-import { useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  Globe,
+  Loader2,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  Volume2,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 
 interface CalibrationViewProps {
   user: UserProfile;
   isOnboarding?: boolean;
   onSaved: (user: UserProfile) => void;
+  onBack?: () => void;
 }
 
-export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationViewProps) {
+export function CalibrationView({ user, isOnboarding, onSaved, onBack }: CalibrationViewProps) {
   const [targetLanguage, setTargetLanguage] = useState<LanguageCode>(user.targetLanguage);
   const [cefrLevel, setCefrLevel] = useState<CefrLevel>(user.cefrLevel);
   const [confidenceMode, setConfidenceMode] = useState<ConfidenceMode>(user.confidenceMode);
@@ -24,19 +35,88 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  const [previewLoadingId, setPreviewLoadingId] = useState<string | null>(null);
+  const [playingVoiceId, setPlayingVoiceId] = useState<string | null>(null);
+  const [previewSampleText, setPreviewSampleText] = useState<string>('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const languages = listLanguagePacks();
   const activePack = getLanguagePack(targetLanguage);
   const cefrList = Object.values(activePack.cefrProfiles);
   const confidenceList = Object.values(activePack.confidenceRules);
 
+  function stopPreviewAudio() {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setPlayingVoiceId(null);
+  }
+
+  useEffect(() => {
+    return () => {
+      stopPreviewAudio();
+    };
+  }, []);
+
   function handleSelectLanguage(code: LanguageCode, enabled: boolean) {
     if (!enabled) return;
+    stopPreviewAudio();
     setTargetLanguage(code);
     const nextPack = getLanguagePack(code);
     setPreferredVoice(nextPack.defaultVoiceName);
   }
 
+  async function handlePreviewVoice(e: React.MouseEvent, voiceId: string) {
+    e.stopPropagation();
+
+    if (playingVoiceId === voiceId) {
+      stopPreviewAudio();
+      return;
+    }
+
+    stopPreviewAudio();
+    setPreferredVoice(voiceId);
+    setPreviewLoadingId(voiceId);
+    setPreviewSampleText('');
+
+    try {
+      const res = await api.previewVoice(targetLanguage, voiceId);
+      setPreviewSampleText(res.sampleText);
+
+      if (res.audioBase64) {
+        const audio = new Audio(`data:${res.mimeType};base64,${res.audioBase64}`);
+        audioRef.current = audio;
+        setPlayingVoiceId(voiceId);
+        audio.onended = () => {
+          setPlayingVoiceId(null);
+          audioRef.current = null;
+        };
+        audio.onerror = () => {
+          setPlayingVoiceId(null);
+          audioRef.current = null;
+        };
+        await audio.play();
+      } else if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(res.sampleText);
+        utter.lang = targetLanguage;
+        setPlayingVoiceId(voiceId);
+        utter.onend = () => setPlayingVoiceId(null);
+        utter.onerror = () => setPlayingVoiceId(null);
+        window.speechSynthesis.speak(utter);
+      }
+    } catch {
+      setPlayingVoiceId(null);
+    } finally {
+      setPreviewLoadingId(null);
+    }
+  }
+
   async function handleSave() {
+    stopPreviewAudio();
     setSaving(true);
     setSavedNotice(false);
     try {
@@ -55,6 +135,20 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
 
   return (
     <div className="space-y-6 pb-8">
+      {onBack && (
+        <button
+          type="button"
+          onClick={() => {
+            stopPreviewAudio();
+            onBack();
+          }}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5A54] hover:text-[#161513] cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Practice</span>
+        </button>
+      )}
+
       <div>
         <div className="text-xs font-mono uppercase tracking-wider text-[#D95D39] font-medium">
           {isOnboarding ? 'Step 1 · Self-Calibration' : 'Coach Calibration'}
@@ -63,8 +157,8 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
           {isOnboarding ? 'Tune your speaking coach' : 'Your fluency profile'}
         </h2>
         <p className="text-sm text-[#5E5A54] mt-1">
-          Choose English, French, Korean, or Japanese. Your coach adapts speaking speed,
-          pronunciation help, and error correction style in real time.
+          Choose English, French, Korean, or Japanese. Preview voices below and pick the style you
+          prefer.
         </p>
       </div>
 
@@ -222,36 +316,84 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
         </div>
       </section>
 
-      {/* Voice */}
+      {/* Voice Selector with Live Audio Preview */}
       <section className="space-y-2.5">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#5E5A54]">
-          <Volume2 className="w-3.5 h-3.5" />
-          <span>4. Coach Voice</span>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#5E5A54]">
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>4. Coach Voice (Tap Play to Hear)</span>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {activePack.availableVoices.map((voice) => {
             const active = preferredVoice === voice.id;
+            const loadingPreview = previewLoadingId === voice.id;
+            const playingPreview = playingVoiceId === voice.id;
+
             return (
-              <button
+              <div
                 key={voice.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => setPreferredVoice(voice.id)}
-                className={`text-left rounded-xl border p-3 transition cursor-pointer ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setPreferredVoice(voice.id);
+                  }
+                }}
+                className={`rounded-xl border p-3 flex items-center justify-between gap-2 transition cursor-pointer ${
                   active
                     ? 'border-[#161513] bg-[#161513] text-[#FAF8F5]'
-                    : 'border-[#E6E0D6] bg-white text-[#161513]'
+                    : 'border-[#E6E0D6] bg-white text-[#161513] hover:border-[#C9C1B4]'
                 }`}
               >
-                <div className="text-sm font-semibold">{voice.label}</div>
-                <div
-                  className={`text-[11px] mt-0.5 ${active ? 'text-[#C9C1B4]' : 'text-[#6B665E]'}`}
-                >
-                  {voice.tone}
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold flex items-center gap-1.5">
+                    <span>{voice.label}</span>
+                    {active && <Check className="w-3.5 h-3.5 text-[#D95D39]" />}
+                  </div>
+                  <div
+                    className={`text-[11px] mt-0.5 truncate ${
+                      active ? 'text-[#C9C1B4]' : 'text-[#6B665E]'
+                    }`}
+                  >
+                    {voice.tone}
+                  </div>
                 </div>
-              </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => void handlePreviewVoice(e, voice.id)}
+                  disabled={loadingPreview}
+                  aria-label={`Preview ${voice.label} voice`}
+                  className={`shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer ${
+                    playingPreview
+                      ? 'bg-[#D95D39] text-white'
+                      : active
+                        ? 'bg-white/15 text-white hover:bg-white/25'
+                        : 'bg-[#F4F0EA] text-[#161513] hover:bg-[#E6E0D6]'
+                  }`}
+                >
+                  {loadingPreview ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : playingPreview ? (
+                    <Square className="w-3 h-3 fill-current" />
+                  ) : (
+                    <Play className="w-3 h-3 fill-current" />
+                  )}
+                  <span>{loadingPreview ? '...' : playingPreview ? 'Stop' : 'Hear'}</span>
+                </button>
+              </div>
             );
           })}
         </div>
+        {previewSampleText && (
+          <div className="rounded-xl bg-[#F4F0EA] px-3 py-2 text-[11px] text-[#5E5A54]">
+            <span className="font-semibold text-[#161513]">Sample: </span>
+            “{previewSampleText}”
+          </div>
+        )}
       </section>
 
       <div className="pt-2">
@@ -269,7 +411,7 @@ export function CalibrationView({ user, isOnboarding, onSaved }: CalibrationView
         </button>
         {savedNotice && !isOnboarding && (
           <p className="text-center text-xs text-[#2B5B4E] font-medium mt-2">
-            Calibration saved ({activePack.nativeName} · {cefrLevel}).
+            Calibration saved ({activePack.nativeName} · {cefrLevel} · {preferredVoice}).
           </p>
         )}
       </div>

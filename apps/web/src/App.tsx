@@ -89,17 +89,30 @@ export function App() {
     <div className="min-h-screen flex flex-col max-w-xl mx-auto px-4">
       {/* Compact Header */}
       <header className="py-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (!activeSession) {
+              setScorecardResult(null);
+              setNeedsOnboarding(false);
+              setNavTab('calibration');
+            }
+          }}
+          title="Switch language, level, or voice"
+          className="flex items-center gap-2 text-left cursor-pointer group"
+        >
           <div className="w-8 h-8 rounded-xl bg-[#161513] flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-[#D95D39]" />
           </div>
           <div>
-            <div className="text-sm font-semibold leading-none">Lexis</div>
+            <div className="text-sm font-semibold leading-none group-hover:text-[#D95D39] transition">
+              Lexis
+            </div>
             <div className="text-[10px] font-mono text-[#6B665E] mt-0.5">
-              {user.targetLanguage} · {user.cefrLevel} · {user.confidenceMode}
+              {user.targetLanguage} · {user.cefrLevel} · {user.preferredVoice}
             </div>
           </div>
-        </div>
+        </button>
 
         <div className="flex items-center gap-2">
           {user.isGuest ? (
@@ -112,15 +125,18 @@ export function App() {
               <span>Save Account</span>
             </button>
           ) : (
-            <span className="text-xs font-medium text-[#5E5A54]">{user.displayName}</span>
+            <span className="text-xs font-medium text-[#5E5A54] hidden sm:inline">
+              {user.displayName}
+            </span>
           )}
           <button
             type="button"
             onClick={handleLogout}
             title="Sign out"
-            className="p-2 rounded-xl text-[#6B665E] hover:text-[#161513] hover:bg-[#EDE7DD] transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E6E0D6] text-[11px] font-medium text-[#6B665E] hover:text-[#161513] hover:bg-[#EDE7DD] transition cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign out</span>
           </button>
         </div>
       </header>
@@ -132,6 +148,10 @@ export function App() {
           <CalibrationView
             user={user}
             isOnboarding
+            onBack={() => {
+              setNeedsOnboarding(false);
+              setNavTab('practice');
+            }}
             onSaved={(updated) => {
               setUser(updated);
               setNeedsOnboarding(false);
@@ -151,6 +171,10 @@ export function App() {
               setActiveSession(null);
             }}
             onExit={() => setActiveSession(null)}
+            onOpenCalibration={() => {
+              setActiveSession(null);
+              setNavTab('calibration');
+            }}
           />
         ) : scorecardResult ? (
           <ScorecardView
@@ -172,9 +196,14 @@ export function App() {
         ) : navTab === 'progress' ? (
           <HistoryView
             onOpenScorecard={(title, scorecard) => setScorecardResult({ title, scorecard })}
+            onBack={() => setNavTab('practice')}
           />
         ) : (
-          <CalibrationView user={user} onSaved={(updated) => setUser(updated)} />
+          <CalibrationView
+            user={user}
+            onBack={() => setNavTab('practice')}
+            onSaved={(updated) => setUser(updated)}
+          />
         )}
       </main>
 

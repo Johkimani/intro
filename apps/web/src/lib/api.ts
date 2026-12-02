@@ -161,6 +161,11 @@ export const api = {
       }>;
     }>('/languages'),
 
+  previewVoice: (language: LanguageCode, voice: string) =>
+    request<{ audioBase64: string | null; mimeType: string; sampleText: string }>(
+      `/voices/preview?language=${encodeURIComponent(language)}&voice=${encodeURIComponent(voice)}`
+    ),
+
   getScenarios: (language: LanguageCode, cefrLevel?: CefrLevel) => {
     const qs = new URLSearchParams({ language });
     if (cefrLevel) qs.set('cefrLevel', cefrLevel);

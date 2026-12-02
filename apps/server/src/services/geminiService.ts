@@ -140,6 +140,79 @@ const scorecardAiJsonSchema = {
   ],
 };
 
+const VOICE_PREVIEW_SAMPLES: Record<LanguageCode, string> = {
+  'en-US': "Hi there! I'm your English fluency coach. Let's speak naturally together!",
+  'fr-FR': 'Bonjour ! Je suis ton coach de français. On y va doucement, à ton rythme !',
+  'ko-KR': '안녕하세요! 저는 한국어 코치예요. 천천히 함께 연습해 봐요!',
+  'ja-JP': 'こんにちは！日本語コーチです。アニメみたいに楽しく話しましょう！',
+  'nl-NL': 'Hallo! Ik ben je taalcoach. Laten we samen oefenen!',
+};
+
+const voicePreviewCache = new Map<
+  string,
+  { audioBase64: string; mimeType: string; sampleText: string }
+>();
+
+export async function generateVoicePreview(params: {
+  language: LanguageCode;
+  voice: string;
+}): Promise<{ audioBase64: string | null; mimeType: string; sampleText: string }> {
+  const sampleText = VOICE_PREVIEW_SAMPLES[params.language] ?? VOICE_PREVIEW_SAMPLES['en-US'];
+  const allowedVoices = new Set(['Kore', 'Puck', 'Charon', 'Aoede']);
+  const safeVoice = allowedVoices.has(params.voice) ? params.voice : 'Kore';
+  const cacheKey = `${params.language}:${safeVoice}`;
+
+  const cached = voicePreviewCache.get(cacheKey);
+  if (cached) return cached;
+
+  const ai = getGeminiClient();
+  if (!ai) {
+    return { audioBase64: null, mimeType: 'audio/wav', sampleText };
+  }
+
+  try {
+    const interaction = await ai.interactions.create({
+      model: env.geminiTtsModel,
+      input: [
+        {
+          type: 'user_input',
+          content: [
+            {
+              type: 'text',
+              text: sampleText,
+              annotations: [
+                {
+                  type: 'speech_metadata',
+                  style: 'warm, friendly, and clear language tutor',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      response_format: { type: 'audio' },
+      generation_config: {
+        speech_config: [{ voice: safeVoice }],
+      },
+    });
+
+    const audio = interaction.output_audio;
+    if (audio?.data) {
+      const result = {
+        audioBase64: audio.data,
+        mimeType: audio.mime_type || 'audio/wav',
+        sampleText,
+      };
+      voicePreviewCache.set(cacheKey, result);
+      return result;
+    }
+  } catch (err) {
+    console.warn('[geminiService] generateVoicePreview fallback triggered:', err);
+  }
+
+  return { audioBase64: null, mimeType: 'audio/wav', sampleText };
+}
+
 export async function embedText(text: string): Promise<number[] | null> {
   const ai = getGeminiClient();
   if (!ai) return null;

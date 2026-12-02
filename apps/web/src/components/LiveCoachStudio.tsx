@@ -1,5 +1,6 @@
 import type { ScorecardData } from '@fluency/shared';
 import {
+  ArrowLeft,
   BookOpenText,
   CheckCircle2,
   ChevronDown,
@@ -9,6 +10,7 @@ import {
   MicOff,
   PhoneOff,
   Send,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api, type SessionRecord } from '../lib/api';
@@ -18,9 +20,15 @@ interface LiveCoachStudioProps {
   session: SessionRecord;
   onCompleted: (scorecard: ScorecardData) => void;
   onExit: () => void;
+  onOpenCalibration?: () => void;
 }
 
-export function LiveCoachStudio({ session, onCompleted, onExit }: LiveCoachStudioProps) {
+export function LiveCoachStudio({
+  session,
+  onCompleted,
+  onExit,
+  onOpenCalibration,
+}: LiveCoachStudioProps) {
   const targetVocab = Array.isArray(session.target_vocab) ? session.target_vocab : [];
   const coach = useVoiceCoach(session.id, targetVocab);
 
@@ -56,6 +64,20 @@ export function LiveCoachStudio({ session, onCompleted, onExit }: LiveCoachStudi
     }
   }
 
+  async function handleBackToTopics() {
+    await coach.endSessionStream();
+    onExit();
+  }
+
+  async function handleSwitchSettings() {
+    await coach.endSessionStream();
+    if (onOpenCalibration) {
+      onOpenCalibration();
+    } else {
+      onExit();
+    }
+  }
+
   const mins = String(Math.floor(coach.elapsedSeconds / 60)).padStart(2, '0');
   const secs = String(coach.elapsedSeconds % 60).padStart(2, '0');
   const orbScale = coach.coachSpeaking
@@ -66,8 +88,36 @@ export function LiveCoachStudio({ session, onCompleted, onExit }: LiveCoachStudi
 
   return (
     <div className="flex flex-col min-h-[calc(100vh-5rem)] pb-4">
-      {/* Top Session Bar */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6E0D6]">
+      {/* Top Session Navigation */}
+      <div className="flex items-center justify-between gap-2 pb-2">
+        <button
+          type="button"
+          onClick={() => void handleBackToTopics()}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5A54] hover:text-[#161513] cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Topics</span>
+        </button>
+
+        <div className="flex items-center gap-2">
+          {onOpenCalibration && (
+            <button
+              type="button"
+              onClick={() => void handleSwitchSettings()}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F0EA] hover:bg-[#E6E0D6] text-[11px] font-semibold text-[#161513] cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3 h-3 text-[#D95D39]" />
+              <span>Voice / Language</span>
+            </button>
+          )}
+          <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[#F4F0EA] text-[#161513]">
+            {mins}:{secs}
+          </span>
+        </div>
+      </div>
+
+      {/* Session Title Bar */}
+      <div className="pb-3 border-b border-[#E6E0D6]">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span
@@ -80,24 +130,11 @@ export function LiveCoachStudio({ session, onCompleted, onExit }: LiveCoachStudi
               }`}
             />
             <span className="text-[11px] font-mono uppercase tracking-wider text-[#5E5A54]">
-              {coach.engineMode === 'demo_text' ? 'Text Demo' : 'Gemini Live'} · {session.cefr_level}{' '}
-              · {session.confidence_mode}
+              {coach.engineMode === 'demo_text' ? 'Text Demo' : 'Gemini Live'} · {session.language} ·{' '}
+              {session.cefr_level} · {session.confidence_mode}
             </span>
           </div>
           <h2 className="text-base font-semibold truncate mt-0.5">{session.title}</h2>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-[#F4F0EA] text-[#161513]">
-            {mins}:{secs}
-          </span>
-          <button
-            type="button"
-            onClick={onExit}
-            className="text-xs font-medium text-[#6B665E] hover:text-[#161513] px-2 py-1 cursor-pointer"
-          >
-            Exit
-          </button>
         </div>
       </div>
 

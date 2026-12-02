@@ -1,13 +1,14 @@
 import type { ScorecardData } from '@fluency/shared';
-import { AlertCircle, ChevronRight, History } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronRight, History } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, type MistakeLogItem, type SessionRecord } from '../lib/api';
 
 interface HistoryViewProps {
   onOpenScorecard: (title: string, scorecard: ScorecardData) => void;
+  onBack?: () => void;
 }
 
-export function HistoryView({ onOpenScorecard }: HistoryViewProps) {
+export function HistoryView({ onOpenScorecard, onBack }: HistoryViewProps) {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [mistakes, setMistakes] = useState<MistakeLogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +38,16 @@ export function HistoryView({ onOpenScorecard }: HistoryViewProps) {
 
   return (
     <div className="space-y-6 pb-10">
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E5A54] hover:text-[#161513] cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Practice</span>
+        </button>
+      )}
       <div>
         <h2 className="text-xl font-semibold">Fluency Progress</h2>
         <p className="text-xs text-[#5E5A54] mt-0.5">

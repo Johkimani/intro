@@ -21,6 +21,7 @@ export const env = {
   maxSessionMinutes: Number(process.env.MAX_SESSION_MINUTES ?? 15),
   geminiLiveModel: process.env.GEMINI_LIVE_MODEL ?? 'gemini-3.8-live',
   geminiTextModel: process.env.GEMINI_TEXT_MODEL ?? 'gemini-4-hydrogen',
+  geminiTtsModel: process.env.GEMINI_TTS_MODEL ?? 'gemini-3.8-flash-lite-tts',
   geminiEmbeddingModel: process.env.GEMINI_EMBEDDING_MODEL ?? 'gemini-embedding-001',
 };
 
