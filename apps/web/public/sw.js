@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-shell-v3';
+const CACHE_NAME = 'lexis-shell-v4';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
@@ -32,12 +32,28 @@ self.addEventListener('fetch', (event) => {
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(async () => (await caches.match('/')) || Response.error())
+      fetch(event.request)
+        .then((res) => {
+          if (res.ok && url.origin === self.location.origin) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('/', copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match('/')) || Response.error())
     );
     return;
   }
 
   event.respondWith(
-    fetch(event.request).catch(async () => (await caches.match(event.request)) || Response.error())
+    fetch(event.request)
+      .then((res) => {
+        if (res.ok && url.origin === self.location.origin) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(async () => (await caches.match(event.request)) || Response.error())
   );
 });

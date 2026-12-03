@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Mic, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Headphones, Mic, Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { UserProfile } from '@fluency/shared';
 import { api, setAuthToken } from '../lib/api';
@@ -7,9 +7,15 @@ interface AuthViewProps {
   onAuthenticated: (user: UserProfile, isNewGuest?: boolean) => void;
   upgradeMode?: boolean;
   onCancelUpgrade?: () => void;
+  onOpenOfflinePocket?: () => void;
 }
 
-export function AuthView({ onAuthenticated, upgradeMode, onCancelUpgrade }: AuthViewProps) {
+export function AuthView({
+  onAuthenticated,
+  upgradeMode,
+  onCancelUpgrade,
+  onOpenOfflinePocket,
+}: AuthViewProps) {
   const [tab, setTab] = useState<'login' | 'register'>(upgradeMode ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -233,6 +239,17 @@ export function AuthView({ onAuthenticated, upgradeMode, onCancelUpgrade }: Auth
           )}
         </form>
       </div>
+
+      {!upgradeMode && onOpenOfflinePocket && (
+        <button
+          type="button"
+          onClick={onOpenOfflinePocket}
+          className="w-full mt-4 py-3 px-4 rounded-2xl border border-[#E6E0D6] bg-white hover:border-[#2B5B4E] text-xs font-semibold text-[#161513] flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <Headphones className="w-4 h-4 text-[#2B5B4E]" />
+          <span>Open Offline Pocket Tutor (No Internet Needed)</span>
+        </button>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getOfflineDeck } from './offlineDecks.js';
 import { getLanguagePack, getScenariosForLanguage, listLanguagePacks } from './registry.js';
 
 test('listLanguagePacks exposes en-US, fr-FR, ko-KR, and ja-JP as core active languages', () => {
@@ -87,4 +88,20 @@ test('buildCoachSystemPrompt injects beginner pronunciation bridge and Japanese 
   assert.ok(jaPrompt.includes('Japanese (ja-JP)'));
   assert.ok(jaPrompt.includes('ANIME-INSPIRED TUTORING STYLE'));
   assert.ok(jaPrompt.includes('すごい, だいじょうぶ'));
+});
+
+test('getOfflineDeck provides alphabet/numbers cards and sentence-builder drills for all 4 core languages', () => {
+  for (const code of ['en-US', 'fr-FR', 'ko-KR', 'ja-JP'] as const) {
+    const deck = getOfflineDeck(code);
+    assert.ok(deck.cards.length >= 6, `${code} offline cards missing`);
+    assert.ok(
+      deck.cards.some((c) => c.category === 'alphabet_numbers'),
+      `${code} missing offline alphabet_numbers cards`
+    );
+    assert.ok(deck.drills.length >= 4, `${code} offline sentence drills missing`);
+    assert.ok(
+      deck.drills.every((d) => d.tokens.length >= 2),
+      `${code} drills must contain multiple word tokens`
+    );
+  }
 });

@@ -127,6 +127,29 @@ export interface ScorecardData {
   }>;
 }
 
+export interface OfflinePhraseCard {
+  id: string;
+  category: 'alphabet_numbers' | 'basics' | 'travel';
+  nativeText: string;
+  phonetic: string;
+  meaning: string;
+  tip: string;
+}
+
+export interface OfflineSentenceDrill {
+  id: string;
+  meaning: string;
+  phonetic: string;
+  tokens: string[];
+  grammarTip: string;
+}
+
+export interface OfflineDeck {
+  language: LanguageCode;
+  cards: OfflinePhraseCard[];
+  drills: OfflineSentenceDrill[];
+}
+
 export interface UserProfile {
   id: string;
   email: string | null;
