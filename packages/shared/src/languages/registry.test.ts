@@ -90,18 +90,17 @@ test('buildCoachSystemPrompt injects beginner pronunciation bridge and Japanese 
   assert.ok(jaPrompt.includes('すごい, だいじょうぶ'));
 });
 
-test('getOfflineDeck provides alphabet/numbers cards and sentence-builder drills for all 4 core languages', () => {
+test('getOfflineDeck provides full alphabets, numbers, coached phrases, drills, and dialogues for all 4 core languages', () => {
   for (const code of ['en-US', 'fr-FR', 'ko-KR', 'ja-JP'] as const) {
     const deck = getOfflineDeck(code);
-    assert.ok(deck.cards.length >= 6, `${code} offline cards missing`);
+    assert.ok(deck.alphabet.length >= 15, `${code} alphabet items missing`);
+    assert.ok(deck.numbers.length >= 10, `${code} numbers items missing`);
+    assert.ok(deck.cards.length >= 8, `${code} offline cards missing`);
     assert.ok(
-      deck.cards.some((c) => c.category === 'alphabet_numbers'),
-      `${code} missing offline alphabet_numbers cards`
+      deck.cards.every((c) => Boolean(c.coachScript && c.miniSentence && c.syllables)),
+      `${code} cards missing spoken coaching scripts or mini sentences`
     );
-    assert.ok(deck.drills.length >= 4, `${code} offline sentence drills missing`);
-    assert.ok(
-      deck.drills.every((d) => d.tokens.length >= 2),
-      `${code} drills must contain multiple word tokens`
-    );
+    assert.ok(deck.drills.length >= 6, `${code} offline sentence drills missing`);
+    assert.ok(deck.dialogues.length >= 1, `${code} offline guided dialogue missing`);
   }
 });

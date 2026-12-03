@@ -1,0 +1,261 @@
+import type { OfflineDeck } from '../../types.js';
+
+const alphabetEntries: Array<[string, string, string, string, string, string, string, string]> = [
+  ['あ', 'a', '/a/', 'あい (愛)', 'a-i', 'love', 'Open "ah" as in "father"—keep it short and pure.', 'あ Row (Vowels)'],
+  ['い', 'i', '/i/', 'いいえ', 'i-i-e', 'no', 'Clean "ee" as in "tree".', 'あ Row (Vowels)'],
+  ['う', 'u', '/ɯ/', 'うみ', 'u-mi', 'ocean', 'Relaxed "oo"—don’t pucker your lips tightly.', 'あ Row (Vowels)'],
+  ['え', 'e', '/e/', 'えき', 'e-ki', 'train station', 'Crisp "eh" like "bed"—never glide to "ey".', 'あ Row (Vowels)'],
+  ['お', 'o', '/o/', 'おはよう', 'o-ha-yō', 'good morning', 'Clean rounded "oh".', 'あ Row (Vowels)'],
+
+  ['か · き · く · け · こ', 'ka · ki · ku · ke · ko', 'k + vowel', 'かさ / ここ', 'ka-sa / ko-ko', 'umbrella / here', 'Add K before each of the 5 vowels! Add two dots (゛) → が・ぎ・ぐ・げ・ご (ga-gi-gu-ge-go).', 'か・さ・た Rows'],
+  ['さ · し · す · せ · そ', 'sa · shi · su · se · so', 's + vowel', 'すし / すごい', 'su-shi / su-go-i', 'sushi / amazing', 'Watch し! It is always "shi" (never "si"). Add ゛ → ざ・じ・ず・ぜ・ぞ.', 'か・さ・た Rows'],
+  ['た · ち · つ · て · と', 'ta · chi · tsu · te · to', 't + vowel', 'ともだち', 'to-mo-da-chi', 'friend', 'Watch ち ("chi") and つ ("tsu" like the end of "cats")!', 'か・さ・た Rows'],
+
+  ['な · に · ぬ · ね · の', 'na · ni · nu · ne · no', 'n + vowel', 'なまえ / ねこ', 'na-ma-e / ne-ko', 'name / cat', 'Clean /n/ + vowel; "の" is also the possessive connector ("my" = わたしの).', 'な・は・ま Rows'],
+  ['は · ひ · ふ · へ · ほ', 'ha · hi · fu · he · ho', 'h + vowel', 'はじめまして', 'ha-ji-me-ma-shi-te', 'nice to meet you', 'Watch ふ ("fu")—blow softly between nearly closed lips! Add ゜ → ぱ・ぴ・ぷ・ぺ・ぽ (pa).', 'な・は・ま Rows'],
+  ['ま · み · む · め · も', 'ma · mi · mu · me · mo', 'm + vowel', 'またね', 'ma-ta-ne', 'see you later', 'Common anime goodbye: またね! (ma-ta ne!).', 'な・は・ま Rows'],
+
+  ['や · ゆ · よ', 'ya · yu · yo', 'y + a/u/o', 'ゆめ / よる', 'yu-me / yo-ru', 'dream / night', 'Only 3 characters in the Y row! Combine with き/し/ち for きゃ・しゃ・ちゃ.', 'や・ら・わ Rows'],
+  ['ら · り · る · れ · ろ', 'ra · ri · ru · re · ro', 'light r/l', 'ラーメン / ありがとう', 'rā-men / a-ri-ga-tō', 'ramen / thanks', 'Tap tongue lightly once on the ridge behind top teeth—halfway between R and L!', 'や・ら・わ Rows'],
+  ['わ · を · ん', 'wa · o · n', 'ending sounds', 'わたし / ほん', 'wa-ta-shi / hon', 'I / book', '"を" is pronounced "o" and marks the object; "ん" gets its own full beat!', 'や・ら・わ Rows'],
+  ['っ (Small tsu)', 'double consonant pause', 'glottal stop', 'ちょっとまって', 'chot-to mat-te', 'wait a moment!', 'Hold a tiny 1-beat pause before the next consonant—super common in anime!', 'Anime Sound Tips'],
+];
+
+const numberEntries: Array<[string, string, string, string]> = [
+  ['0', 'ぜろ / れい', 'ze-ro / re-i', '"Zero" is used daily in phone numbers and scores.'],
+  ['1', 'いち', 'i-chi', 'Two quick even beats: i-chi.'],
+  ['2', 'に', 'ni', 'Short, crisp "nee".'],
+  ['3', 'さん', 'sa-n', 'Give ん its own beat: sa-n (not "san" rushed).'],
+  ['4', 'よん / し', 'yo-n / shi', 'Use "よん" (yon) most often because "し" sounds like death!'],
+  ['5', 'ご', 'go', 'Clean "go".'],
+  ['6', 'ろく', 'ro-ku', 'Light tap R on "ro", quick "ku".'],
+  ['7', 'なな / しち', 'na-na / shi-chi', '"なな" (nana) is clearest for everyday counting and phone numbers.'],
+  ['8', 'はち', 'ha-chi', 'Crisp "ha-chi".'],
+  ['9', 'きゅう / く', 'kyū / ku', 'Use "きゅう" (kyū) when counting; "く" for 9 o’clock (くじ).'],
+  ['10', 'じゅう', 'jū', 'Hold the "u" for two beats: ju-u!'],
+  ['11–19', 'じゅういち ～ じゅうきゅう', 'jū-i-chi ～ jū-kyū', 'Super logical: 10 + 1 = 11 (じゅういち), 10 + 5 = 15 (じゅうご)!'],
+  ['20–90', 'にじゅう ～ きゅうじゅう', 'ni-jū ～ kyū-jū', '2 × 10 = にじゅう (20), 3 × 10 = さんじゅう (30)!'],
+  ['100', 'ひゃく', 'hya-ku', 'Blend "hi + ya" smoothly into "hya-ku".'],
+];
+
+export const jaJPOfflineDeck: OfflineDeck = {
+  language: 'ja-JP',
+  alphabetTitle: 'Hiragana Syllables, Anime Rhythm & Numbers',
+  alphabetOverview:
+    'Japanese is built from 46 clean Hiragana syllables. Every character is 1 steady beat (mora)—no hidden silent letters!',
+  alphabet: alphabetEntries.map(([symbol, reading, soundHint, exampleWord, exampleReading, exampleMeaning, coachTip, group]) => ({
+    symbol,
+    reading,
+    soundHint,
+    exampleWord,
+    exampleReading,
+    exampleMeaning,
+    coachTip,
+    group,
+  })),
+  numbersOverview:
+    'Japanese numbers 11–99 follow simple math (10+1, 2×10). Learn why 4 (よん) and 7 (なな) are preferred in daily speech!',
+  numbers: numberEntries.map(([value, nativeText, reading, coachTip]) => ({
+    value,
+    nativeText,
+    reading,
+    coachTip,
+  })),
+  cards: [
+    {
+      id: 'ja-off-1',
+      category: 'alphabet_numbers',
+      nativeText: 'あ・い・う・え・お — 5 pure vowels',
+      syllables: 'あ(a) · い(i) · う(u) · え(e) · お(o)',
+      phonetic: 'ah · ee · oo · eh · oh',
+      meaning: 'Every Japanese word combines consonants with these 5 vowels.',
+      tip: 'Keep each vowel crisp and steady—never glide like English "ey" or "ow".',
+      coachScript:
+        'Start like an anime voice actor warming up: あ, い, う, え, お. Five pure, steady beats!',
+      miniSentence: 'あおい うみ (blue ocean) uses four of these pure vowels!',
+      miniSentenceMeaning: 'Seeing pure vowels build real words.',
+    },
+    {
+      id: 'ja-off-2',
+      category: 'alphabet_numbers',
+      nativeText: 'いち、に、さん、よん、ご — じゅう！',
+      syllables: 'い-ち · に · さ-ん · よ-ん · ご · じゅ-う',
+      phonetic: 'i-chi · ni · san · yon · go · jū',
+      meaning: 'Counting 1–5 and 10 cleanly.',
+      tip: 'Use よん (yon) for 4 and なな (nana) for 7 in everyday speech.',
+      coachScript:
+        'Count in steady rhythm: いち, に, さん, よん, ご. Notice じゅう (10) holds the vowel for two beats.',
+      miniSentence: 'ラーメンを ふたつ ください。',
+      miniSentenceMeaning: 'Two bowls of ramen, please.',
+    },
+    {
+      id: 'ja-off-3',
+      category: 'basics',
+      nativeText: 'はじめまして！アニメがだいすきです。',
+      syllables: 'は-じ-め-ま-し-て · ア-ニ-メ-が · だ-い-す-き · で-す',
+      phonetic: 'ha-ji-me-ma-shi-te! a-ni-me ga da-i-su-ki de-su',
+      meaning: 'Nice to meet you! I really love anime.',
+      tip: 'In natural speech, the final "u" in です whispers softly ("dess").',
+      coachScript:
+        'Your ultimate anime-club opener! Say はじめまして clearly, then drop your voice gently on です.',
+      miniSentence: 'はじめまして！わたしも アニメが だいすきです！',
+      miniSentenceMeaning: 'Nice to meet you! I really love anime too!',
+    },
+    {
+      id: 'ja-off-4',
+      category: 'basics',
+      nativeText: 'すごい！だいじょうぶですよ。',
+      syllables: 'す-ご-い · だ-い-じょ-う-ぶ · で-す-よ',
+      phonetic: 'su-go-i! da-i-jō-bu de-su yo',
+      meaning: 'Amazing! It’s totally okay.',
+      tip: 'Anime casual: "だいじょうぶ！" Polite everyday: add "ですよ"!',
+      coachScript:
+        'You hear "すごい" and "だいじょうぶ" in every anime! Adding "ですよ" makes it warm and polite.',
+      miniSentence: 'まちがえても だいじょうぶですよ。がんばりましょう！',
+      miniSentenceMeaning: 'Even if you make a mistake, it’s okay. Let’s do our best!',
+    },
+    {
+      id: 'ja-off-5',
+      category: 'basics',
+      nativeText: 'ちょっとまって！もういちど おねがいします。',
+      syllables: 'ちょっ-と · まっ-て · も-う-い-ち-ど · お-ね-が-い-し-ま-す',
+      phonetic: 'chot-to mat-te! mō i-chi-do o-ne-ga-i shi-ma-su',
+      meaning: 'Wait a second! One more time, please.',
+      tip: 'Pause slightly on the small っ in ちょっと and まって!',
+      coachScript:
+        'Practice the anime pause on small っ: chot-to mat-te! Then politely ask "mō ichido onegaishimasu".',
+      miniSentence: 'すみません、ゆっくり もういちど おねがいします。',
+      miniSentenceMeaning: 'Excuse me, slowly one more time please.',
+    },
+    {
+      id: 'ja-off-6',
+      category: 'travel',
+      nativeText: 'すみません、これをください。',
+      syllables: 'す-み-ま-せ-ん · こ-れ-を · く-だ-さ-い',
+      phonetic: 'su-mi-ma-sen, ko-re o ku-da-sa-i',
+      meaning: 'Excuse me, this one please.',
+      tip: '"を" is pronounced "o" and links the item to "ください" (please give me).',
+      coachScript:
+        'At any Tokyo konbini or ramen shop, point and say: すみません、これをください。',
+      miniSentence: 'すみません、おみずを ください。',
+      miniSentenceMeaning: 'Excuse me, water please.',
+    },
+    {
+      id: 'ja-off-7',
+      category: 'travel',
+      nativeText: 'おいしいです！ごちそうさまでした。',
+      syllables: 'お-い-し-い-で-す · ご-ち-そ-う-さ-ま-で-し-た',
+      phonetic: 'o-i-shi-i de-su! go-chi-sō-sa-ma de-shi-ta',
+      meaning: 'It’s delicious! Thank you for the meal.',
+      tip: 'Say "ごちそうさまでした" when leaving a restaurant—chefs smile every time!',
+      coachScript:
+        'Hold the double "i" in おいしい (o-i-shi-i). Before leaving, say ごちそうさまでした!',
+      miniSentence: 'このラーメン、ほんとうに おいしいです！',
+      miniSentenceMeaning: 'This ramen is truly delicious!',
+    },
+    {
+      id: 'ja-off-8',
+      category: 'storytelling',
+      nativeText: 'まず えきへ いきました。それから ラーメンを たべました。',
+      syllables: 'ま-ず · え-き-へ · い-き-ま-し-た · そ-れ-か-ら...',
+      phonetic: 'ma-zu e-ki e i-ki-ma-shi-ta. so-re-ka-ra rā-men o ta-be-ma-shi-ta',
+      meaning: 'First I went to the station. Then I ate ramen.',
+      tip: 'Connect past "-ました" verbs easily using "まず" (first) + "それから" (and then)!',
+      coachScript:
+        'Tell a mini slice-of-life story! Use "まず" (first) and "それから" (then) with "-ました" past verbs.',
+      miniSentence: 'きょう あさ カフェへ いって、それから アニメを みました。',
+      miniSentenceMeaning: 'Today I went to a café in the morning, and then watched anime.',
+    },
+  ],
+  drills: [
+    {
+      id: 'ja-drill-1',
+      meaning: 'I really love anime.',
+      phonetic: 'wa-ta-shi wa a-ni-me ga da-i-su-ki de-su',
+      tokens: ['わたしは', 'アニメが', 'だいすき', 'です。'],
+      grammarTip: 'Topic (わたしは) + thing you like (アニメが) + だいすきです.',
+    },
+    {
+      id: 'ja-drill-2',
+      meaning: 'Excuse me, please give me this ramen.',
+      phonetic: 'su-mi-ma-sen, ko-no rā-men o ku-da-sa-i',
+      tokens: ['すみません、', 'この', 'ラーメンを', 'ください。'],
+      grammarTip: '"をください" (o kudasai) politely asks for whatever you want.',
+    },
+    {
+      id: 'ja-drill-3',
+      meaning: 'Today I studied Japanese with a friend.',
+      phonetic: 'kyō to-mo-da-chi to ni-hon-go o ben-kyō shi-ma-shi-ta',
+      tokens: ['きょう', 'ともだちと', 'にほんごを', 'べんきょうしました。'],
+      grammarTip: 'Past polite verbs end in "-ました" (mashita).',
+    },
+    {
+      id: 'ja-drill-4',
+      meaning: 'Where is the train station?',
+      phonetic: 'e-ki wa do-ko de-su ka?',
+      tokens: ['えきは', 'どこ', 'ですか？'],
+      grammarTip: 'Place + はどこですか？ ("Where is...?") works everywhere!',
+    },
+    {
+      id: 'ja-drill-5',
+      meaning: 'Wait a moment, one more time please.',
+      phonetic: 'chot-to mat-te, mō i-chi-do o-ne-ga-i shi-ma-su',
+      tokens: ['ちょっとまって、', 'もういちど', 'おねがいします。'],
+      grammarTip: 'Keep the quick pause on small っ in ちょっとまって!',
+    },
+    {
+      id: 'ja-drill-6',
+      meaning: 'First I went to Tokyo, then I ate delicious ramen.',
+      phonetic: 'ma-zu tō-kyō e i-ki-ma-shi-ta, so-re-ka-ra rā-men o ta-be-ma-shi-ta',
+      tokens: ['まず', 'とうきょうへ', 'いきました、', 'それから', 'ラーメンを', 'たべました。'],
+      grammarTip: 'Link two "-ました" sentences smoothly with それから.',
+    },
+  ],
+  dialogues: [
+    {
+      id: 'ja-dlg-anime',
+      title: 'アニメ部へようこそ (Anime Club Intro)',
+      subtitle: 'Chat with your senpai using natural anime-style Japanese',
+      steps: [
+        {
+          coachLine: 'ようこそ！はじめまして！わたしは ケンジです。おなまえは？',
+          coachPhonetic: 'yō-ko-so! ha-ji-me-ma-shi-te! wa-ta-shi wa Ken-ji de-su. o-na-ma-e wa?',
+          coachEnglish: 'Welcome! Nice to meet you! I’m Kenji. What’s your name?',
+          options: [
+            {
+              text: 'はじめまして！わたしは アレックスです。アニメが だいすきです！',
+              phonetic: 'ha-ji-me-ma-shi-te! wa-ta-shi wa A-rek-ku-su de-su. a-ni-me ga da-i-su-ki de-su!',
+              meaning: 'Nice to meet you! I’m Alex, and I love anime!',
+              coachReply: 'おお、すごい！よろしくね！どんな アニメが すきですか？',
+              coachReplyEnglish: 'Oh, awesome! Nice to meet you! What kind of anime do you like?',
+              tip: 'Great energy—softly drop the "u" on です.',
+            },
+            {
+              text: 'こんにちは！にほんごを すこし べんきょうしています。',
+              phonetic: 'kon-ni-chi-wa! ni-hon-go o su-ko-shi ben-kyō shi-te i-ma-su',
+              meaning: 'Hello! I’m studying a little Japanese.',
+              coachReply: 'じょうずですね！がんばりましょう！',
+              coachReplyEnglish: 'You’re good already! Let’s do our best together!',
+              tip: 'Clean pronunciation of すこし (su-ko-shi)!',
+            },
+          ],
+        },
+        {
+          coachLine: 'きゅうけいに ラーメンを たべに いきませんか？',
+          coachPhonetic: 'kyū-ke-i ni rā-men o ta-be ni i-ki-ma-sen ka?',
+          coachEnglish: 'Want to go eat ramen on our break?',
+          options: [
+            {
+              text: 'はい、いきましょう！ラーメンが だいすきです！',
+              phonetic: 'ha-i, i-ki-ma-shō! rā-men ga da-i-su-ki de-su!',
+              meaning: 'Yes, let’s go! I love ramen!',
+              coachReply: 'やった！じゃあ、しゅっぱつだ！',
+              coachReplyEnglish: 'Woohoo! Let’s head out! (Casual anime "しゅっぱつだ!" = Let’s roll!)',
+              tip: '"いきましょう" = Let’s go! (polite); "いこう" is the casual anime version.',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};

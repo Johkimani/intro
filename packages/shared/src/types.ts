@@ -127,13 +127,36 @@ export interface ScorecardData {
   }>;
 }
 
+export interface OfflineAlphabetItem {
+  symbol: string;
+  reading: string;
+  soundHint: string;
+  exampleWord: string;
+  exampleReading: string;
+  exampleMeaning: string;
+  coachTip: string;
+  group: string;
+}
+
+export interface OfflineNumberItem {
+  value: string;
+  nativeText: string;
+  reading: string;
+  system?: string;
+  coachTip: string;
+}
+
 export interface OfflinePhraseCard {
   id: string;
-  category: 'alphabet_numbers' | 'basics' | 'travel';
+  category: 'alphabet_numbers' | 'basics' | 'travel' | 'storytelling';
   nativeText: string;
+  syllables: string;
   phonetic: string;
   meaning: string;
   tip: string;
+  coachScript: string;
+  miniSentence: string;
+  miniSentenceMeaning: string;
 }
 
 export interface OfflineSentenceDrill {
@@ -144,10 +167,37 @@ export interface OfflineSentenceDrill {
   grammarTip: string;
 }
 
+export interface OfflineDialogueStep {
+  coachLine: string;
+  coachPhonetic: string;
+  coachEnglish: string;
+  options: Array<{
+    text: string;
+    phonetic: string;
+    meaning: string;
+    coachReply: string;
+    coachReplyEnglish: string;
+    tip: string;
+  }>;
+}
+
+export interface OfflineDialogue {
+  id: string;
+  title: string;
+  subtitle: string;
+  steps: OfflineDialogueStep[];
+}
+
 export interface OfflineDeck {
   language: LanguageCode;
+  alphabetTitle: string;
+  alphabetOverview: string;
+  alphabet: OfflineAlphabetItem[];
+  numbersOverview: string;
+  numbers: OfflineNumberItem[];
   cards: OfflinePhraseCard[];
   drills: OfflineSentenceDrill[];
+  dialogues: OfflineDialogue[];
 }
 
 export interface UserProfile {

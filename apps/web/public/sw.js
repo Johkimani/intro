@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lexis-shell-v4';
+const CACHE_NAME = 'lexis-shell-v5';
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
