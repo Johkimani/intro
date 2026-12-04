@@ -62,12 +62,32 @@ export function App() {
 
   useEffect(() => {
     const token = getAuthToken();
+    const cached = getCachedUser();
+
     if (!token) {
+      if (!navigator.onLine) {
+        setGuestOfflinePocket(true);
+      }
       setBooting(false);
       return;
     }
 
-    const cached = getCachedUser();
+    // Boot immediately from cached profile when available so offline / Render sleep opens in 0ms
+    if (cached) {
+      setUser(cached);
+      if (!navigator.onLine) {
+        setNavTab('pocket');
+      }
+      setBooting(false);
+    }
+
+    if (!navigator.onLine) {
+      if (!cached) {
+        setGuestOfflinePocket(true);
+        setBooting(false);
+      }
+      return;
+    }
 
     api
       .me()
@@ -78,12 +98,9 @@ export function App() {
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) {
           setAuthToken(null);
-        } else if (cached) {
-          // Offline or server sleeping: keep user signed in with cached profile & switch to Pocket
-          setUser(cached);
-          if (!navigator.onLine) setNavTab('pocket');
-        } else {
-          setAuthToken(null);
+          setUser(null);
+        } else if (!cached) {
+          setGuestOfflinePocket(true);
         }
       })
       .finally(() => setBooting(false));

@@ -63,7 +63,10 @@ export function buildCoachWsUrl(sessionId: string): string {
   return `${base}/ws/coach?token=${encodeURIComponent(token)}&sessionId=${encodeURIComponent(sessionId)}`;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  options: RequestInit & { timeoutMs?: number } = {}
+): Promise<T> {
   const token = getAuthToken();
   const headers = new Headers(options.headers);
   if (token) {
@@ -73,14 +76,22 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
+  const controller = new AbortController();
+  const timeoutId = options.timeoutMs
+    ? setTimeout(() => controller.abort(), options.timeoutMs)
+    : null;
+
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
       ...options,
       headers,
+      signal: options.signal ?? controller.signal,
     });
   } catch {
     throw new ApiError('Offline or server unreachable', 0);
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
 
   const data = await res.json().catch(() => ({}));
@@ -169,7 +180,7 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  me: () => request<{ user: UserProfile }>('/auth/me'),
+  me: () => request<{ user: UserProfile }>('/auth/me', { timeoutMs: 4000 }),
 
   getProfile: () =>
     request<{ user: UserProfile; recurringMistakes: MistakeLogItem[] }>('/profile'),
