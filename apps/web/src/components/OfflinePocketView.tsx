@@ -35,6 +35,23 @@ interface OfflinePocketViewProps {
 }
 
 const OFFLINE_DONE_KEY = 'lexis_offline_done_drills';
+const OFFLINE_SRS_KEY = 'lexis_offline_spaced_repetition';
+
+interface OfflineReviewRecord {
+  id: string;
+  language: LanguageCode;
+  content: string;
+  meaning: string;
+  repetitions: number;
+  intervalDays: number;
+  ease: number;
+  dueAt: string;
+  lastReviewedAt?: string;
+}
+
+interface OfflineReviewState {
+  records: OfflineReviewRecord[];
+}
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -148,6 +165,15 @@ export function OfflinePocketView({
     }
   });
 
+  const [offlineReviews, setOfflineReviews] = useState<OfflineReviewState>(() => {
+    try {
+      const raw = localStorage.getItem(OFFLINE_SRS_KEY);
+      return raw ? (JSON.parse(raw) as OfflineReviewState) : { records: [] };
+    } catch {
+      return { records: [] };
+    }
+  });
+
   const activeDialogue: OfflineDialogue | undefined = deck.dialogues[0];
   const [dlgStep, setDlgStep] = useState(0);
   const [dlgFeedback, setDlgFeedback] = useState<{
@@ -175,6 +201,57 @@ export function OfflinePocketView({
   }, [deck.alphabet]);
 
   const currentDrill: OfflineSentenceDrill | undefined = deck.drills[drillIndex] ?? deck.drills[0];
+
+  const dueReviews = offlineReviews.records
+    .filter((record) => record.language === language && new Date(record.dueAt).getTime() <= Date.now())
+    .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime());
+
+  function saveOfflineReviewUpdate(record: OfflineReviewRecord) {
+    setOfflineReviews((previous) => {
+      const nextRecords = [
+        ...previous.records.filter((item) => !(item.id === record.id && item.language === record.language)),
+        record,
+      ];
+      const next = { records: nextRecords };
+      localStorage.setItem(OFFLINE_SRS_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function scheduleOfflineReview(params: { id: string; content: string; meaning: string; correct: boolean }) {
+    const existing = offlineReviews.records.find(
+      (record) => record.id === params.id && record.language === language
+    );
+
+    const repetitions = params.correct ? (existing?.repetitions ?? 0) + 1 : 0;
+    const ease = Math.max(1.3, (existing?.ease ?? 2.5) + (params.correct ? 0.08 : -0.2));
+    const intervalDays = params.correct
+      ? repetitions === 1
+        ? 1
+        : repetitions === 2
+          ? 3
+          : Math.min(90, Math.max(7, Math.round((existing?.intervalDays ?? 3) * ease)))
+      : 0;
+
+    const dueAt = new Date();
+    if (params.correct) {
+      dueAt.setDate(dueAt.getDate() + intervalDays);
+    } else {
+      dueAt.setMinutes(dueAt.getMinutes() + 10);
+    }
+
+    saveOfflineReviewUpdate({
+      id: params.id,
+      language,
+      content: params.content,
+      meaning: params.meaning,
+      repetitions,
+      intervalDays,
+      ease,
+      dueAt: dueAt.toISOString(),
+      lastReviewedAt: new Date().toISOString(),
+    });
+  }
   const shuffledPool = useMemo(
     () =>
       currentDrill ? shuffleTokens(currentDrill.tokens, `${currentDrill.id}-${language}`) : [],
@@ -366,6 +443,12 @@ export function OfflinePocketView({
     const target = currentDrill.tokens.join(' ');
     if (built === target) {
       setCheckResult('correct');
+      scheduleOfflineReview({
+        id: currentDrill.id,
+        content: target,
+        meaning: currentDrill.meaning,
+        correct: true,
+      });
       void speakOnDevice(target, language, speechRate);
       if (!completedDrills.includes(currentDrill.id)) {
         const next = [...completedDrills, currentDrill.id];
@@ -374,6 +457,12 @@ export function OfflinePocketView({
       }
     } else {
       setCheckResult('wrong');
+      scheduleOfflineReview({
+        id: currentDrill.id,
+        content: target,
+        meaning: currentDrill.meaning,
+        correct: false,
+      });
     }
   }
 
@@ -419,6 +508,11 @@ export function OfflinePocketView({
             <span className="rounded-full border border-[#D95D39]/60 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wide text-[#F5A58F]">
               Coach · {offlineCoachName}
             </span>
+            {(language === 'ko-KR' || language === 'ja-JP') && dueReviews.length > 0 && (
+              <span className="rounded-full border border-[#2B5B4E]/60 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wide text-[#BFE3D5]">
+                Review · {dueReviews.length}
+              </span>
+            )}
           </div>
           <p className="text-xs text-[#C9C1B4] mt-0.5">
             Step-by-step spoken coaching, alphabet grids, number quizzes, and sentence builders—zero
@@ -849,6 +943,12 @@ export function OfflinePocketView({
                           targetText: card.nativeText,
                           followUpText: card.miniSentence,
                         });
+                        scheduleOfflineReview({
+                          id: card.id,
+                          content: card.nativeText,
+                          meaning: card.meaning,
+                          correct: true,
+                        });
                       }}
                       className="flex-1 py-2 rounded-xl bg-[#161513] hover:bg-[#2B2926] text-[#FAF8F5] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
@@ -896,6 +996,34 @@ export function OfflinePocketView({
 
           {sentenceMode === 'builder' && currentDrill && (
             <div className="space-y-3">
+              {dueReviews.length > 0 && (
+                <div className="rounded-2xl border border-[#2B5B4E]/30 bg-[#2B5B4E]/8 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-xs font-semibold text-[#161513]">Smart Review Due</div>
+                      <div className="text-[11px] text-[#2B5B4E]">
+                        {dueReviews.length} saved Korean/Japanese sentence{dueReviews.length === 1 ? '' : 's'} ready
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const first = dueReviews[0];
+                        const deckIndex = deck.drills.findIndex((drill) => drill.id === first.id);
+                        if (deckIndex >= 0) setDrillIndex(deckIndex);
+                        setCoachingStatus(`Review: ${first.meaning}`);
+                        void speakOnDevice(first.content, language, speechRate);
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-[#2B5B4E] text-white text-[11px] font-semibold cursor-pointer"
+                    >
+                      Review Now
+                    </button>
+                  </div>
+                  <div className="text-[11px] text-[#5E5A54]">
+                    Next card: <span className="font-semibold text-[#161513]">{dueReviews[0].meaning}</span>
+                  </div>
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
                   {deck.drills.map((d, idx) => {

@@ -116,6 +116,8 @@ export interface ScorecardData {
   fluencyScore: number;
   targetVocabUsed: string[];
   targetVocabMissed: string[];
+  pronunciationAccuracy?: number;
+  pronunciationMissedWords?: string[];
   phraseUpgrades: PhraseUpgrade[];
   strengths: string[];
   nextFocus: string;

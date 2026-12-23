@@ -274,6 +274,7 @@ sessionsRouter.post('/:id/scorecard', requireAuth, async (req: AuthenticatedRequ
       sessionMode: session.session_mode,
       subMode: session.sub_mode,
       materialTitle: session.title,
+      referenceText: session.sub_mode === 'read_shadow' ? session.active_context : undefined,
       targetVocabList,
       turns: turnsRes.rows.map((r) => ({
         role: r.role,

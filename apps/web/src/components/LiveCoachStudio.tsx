@@ -38,11 +38,65 @@ export function LiveCoachStudio({
   );
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState('');
+  const [selectedSentenceIndex, setSelectedSentenceIndex] = useState(0);
+  const [accuracyFeedback, setAccuracyFeedback] = useState('');
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+
+  const passageSentences = session.active_context
+    .split(/(?<=[.!?。！？])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter(Boolean);
 
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [coach.turns]);
+
+  function speakText(text: string, rate = 0.78) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = session.language;
+    utterance.rate = rate;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function tokenizeForAccuracy(text: string): string[] {
+    return text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function compareAccuracy(expected: string, heard: string): number {
+    const expectedTokens = tokenizeForAccuracy(expected);
+    const heardTokens = tokenizeForAccuracy(heard);
+    if (expectedTokens.length === 0) return 0;
+
+    const heardSet = new Set(heardTokens);
+    const matches = expectedTokens.filter((token) => heardSet.has(token)).length;
+    const sequenceMatches = expectedTokens.filter((token, index) => heardTokens[index] === token).length;
+    return Math.max(0, Math.min(100, Math.round(((matches * 0.55) + (sequenceMatches * 0.45)) / expectedTokens.length * 100)));
+  }
+
+  function scoreLatestShadowAttempt() {
+    const latestUserTurn = [...coach.turns].reverse().find((turn) => turn.role === 'user');
+    if (!latestUserTurn || passageSentences.length === 0) {
+      setAccuracyFeedback('Speak or type the selected sentence once, then tap “Score this attempt.”');
+      return;
+    }
+
+    const expected = passageSentences[selectedSentenceIndex] ?? passageSentences[0];
+    const score = compareAccuracy(expected, latestUserTurn.text);
+    setAccuracyFeedback(
+      score >= 85
+        ? `Excellent — ${score}% word match. Repeat once at natural speed.`
+        : score >= 65
+          ? `Good foundation — ${score}% word match. Replay the difficult words, then repeat the sentence.`
+          : `Keep going — ${score}% word match. Listen slowly, practice one word at a time, then repeat.`
+    );
+  }
 
   function handleSendText(e: React.FormEvent) {
     e.preventDefault();
@@ -218,8 +272,91 @@ export function LiveCoachStudio({
           )}
         </button>
         {showContextDrawer && (
-          <div className="px-3.5 pb-3 pt-1 max-h-44 overflow-y-auto text-xs text-[#4A4640] leading-relaxed whitespace-pre-line border-t border-[#F4F0EA]">
-            {session.active_context}
+          <div className="px-3.5 pb-3 pt-2 max-h-80 overflow-y-auto border-t border-[#F4F0EA] space-y-3">
+            {session.sub_mode === 'read_shadow' && passageSentences.length > 0 ? (
+              <>
+                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  {passageSentences.map((sentence, index) => (
+                    <button
+                      key={`${index}-${sentence.slice(0, 20)}`}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSentenceIndex(index);
+                        setAccuracyFeedback('');
+                      }}
+                      className={`shrink-0 px-2.5 py-1.5 rounded-full border text-[10px] font-semibold cursor-pointer ${
+                        selectedSentenceIndex === index
+                          ? 'border-[#D95D39] bg-[#D95D39] text-white'
+                          : 'border-[#E6E0D6] bg-white text-[#5E5A54]'
+                      }`}
+                    >
+                      Sentence {index + 1}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="rounded-xl bg-[#FAF8F5] border border-[#EFE9DF] p-3 space-y-2.5">
+                  <div className="text-xs leading-relaxed text-[#161513]">
+                    {passageSentences[selectedSentenceIndex]}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {passageSentences[selectedSentenceIndex]
+                      .replace(/[^\p{L}\p{N}\p{P}\s]+/gu, ' ')
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .map((word, wordIndex) => (
+                        <button
+                          key={`${wordIndex}-${word}`}
+                          type="button"
+                          onClick={() => speakText(word.replace(/^[\p{P}]+|[\p{P}]+$/gu, ''), 0.68)}
+                          className="px-2 py-1 rounded-lg border border-[#E6E0D6] bg-white text-[11px] font-semibold text-[#161513] hover:border-[#D95D39] cursor-pointer"
+                        >
+                          {word}
+                        </button>
+                      ))}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => speakText(passageSentences[selectedSentenceIndex], 0.72)}
+                      className="px-3 py-2 rounded-xl border border-[#E6E0D6] bg-white text-[11px] font-semibold text-[#161513] cursor-pointer"
+                    >
+                      Hear sentence slowly
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        coach.startMic();
+                        setAccuracyFeedback('Listening for the selected sentence…');
+                      }}
+                      className="px-3 py-2 rounded-xl bg-[#161513] text-white text-[11px] font-semibold cursor-pointer"
+                    >
+                      Shadow sentence
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={scoreLatestShadowAttempt}
+                    className="w-full px-3 py-2 rounded-xl bg-[#2B5B4E] text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    Score this attempt
+                  </button>
+
+                  {accuracyFeedback && (
+                    <div className="rounded-lg bg-white border border-[#D6CEC2] px-3 py-2 text-[11px] font-medium text-[#2B5B4E]">
+                      {accuracyFeedback}
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="text-xs text-[#4A4640] leading-relaxed whitespace-pre-line">
+                {session.active_context}
+              </div>
+            )}
           </div>
         )}
       </div>

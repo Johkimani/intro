@@ -446,6 +446,30 @@ export function computeSpeechMetrics(params: {
   return { wpm, totalUserWords, fillerCount, fillerBreakdown };
 }
 
+function pronunciationTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function calculatePronunciationAccuracy(params: { referenceText?: string; spokenText: string }) {
+  const referenceTokens = pronunciationTokens(params.referenceText ?? '').slice(0, 500);
+  const spokenTokens = pronunciationTokens(params.spokenText);
+  if (referenceTokens.length === 0 || spokenTokens.length === 0) {
+    return { score: undefined as number | undefined, missedWords: [] as string[] };
+  }
+
+  const spokenSet = new Set(spokenTokens);
+  const missedWords = referenceTokens.filter((token) => !spokenSet.has(token));
+  const uniqueMissedWords = Array.from(new Set(missedWords)).slice(0, 12);
+  const matched = referenceTokens.length - missedWords.length;
+  const score = Math.max(0, Math.min(100, Math.round((matched / referenceTokens.length) * 100)));
+  return { score, missedWords: uniqueMissedWords };
+}
+
 export async function generateScorecard(params: {
   language: LanguageCode;
   cefrLevel: CefrLevel;
@@ -454,6 +478,7 @@ export async function generateScorecard(params: {
   subMode: PracticeSubMode;
   materialTitle: string;
   targetVocabList: string[];
+  referenceText?: string;
   turns: Array<{ role: string; transcript: string; wordCount: number }>;
   durationSeconds: number;
 }): Promise<ScorecardData> {
@@ -467,6 +492,10 @@ export async function generateScorecard(params: {
   const transcriptText = params.turns
     .map((t) => `${t.role === 'user' ? 'User' : 'Coach'}: ${t.transcript}`)
     .join('\n');
+  const spokenText = userTurns.map((turn) => turn.transcript).join(' ');
+  const pronunciation = params.subMode === 'read_shadow'
+    ? calculatePronunciationAccuracy({ referenceText: params.referenceText, spokenText })
+    : { score: undefined as number | undefined, missedWords: [] as string[] };
 
   const pack = getLanguagePack(params.language);
   const ai = getGeminiClient();
@@ -500,6 +529,8 @@ export async function generateScorecard(params: {
         return {
           ...metrics,
           durationSeconds: params.durationSeconds,
+          pronunciationAccuracy: pronunciation.score,
+          pronunciationMissedWords: pronunciation.missedWords,
           ...aiResult,
         };
       }
@@ -519,6 +550,8 @@ export async function generateScorecard(params: {
   return {
     ...metrics,
     durationSeconds: params.durationSeconds,
+    pronunciationAccuracy: pronunciation.score,
+    pronunciationMissedWords: pronunciation.missedWords,
     fluencyScore: userTurns.length > 0 ? Math.min(92, 68 + targetVocabUsed.length * 5) : 50,
     targetVocabUsed,
     targetVocabMissed,

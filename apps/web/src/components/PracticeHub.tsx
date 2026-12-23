@@ -756,14 +756,24 @@ export function PracticeHub({ user, onStartSession, onUserUpdated }: PracticeHub
               </div>
 
               {activeChunk.source_content && (
-                <details className="rounded-2xl border border-[#E6E0D6] bg-white px-3.5 py-3">
-                  <summary className="cursor-pointer text-xs font-semibold text-[#5E5A54]">
-                    Compare with original source text
-                  </summary>
-                  <p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-[#6B665E]">
-                    {activeChunk.source_content}
-                  </p>
-                </details>
+                <div className="grid gap-2 md:grid-cols-2">
+                  <details open className="rounded-2xl border border-[#E6E0D6] bg-white px-3.5 py-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-[#5E5A54]">
+                      Original · {selectedMaterial.source_language ?? 'Source language'}
+                    </summary>
+                    <p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-[#6B665E]">
+                      {activeChunk.source_content}
+                    </p>
+                  </details>
+                  <details open className="rounded-2xl border border-[#D95D39]/30 bg-[#D95D39]/[0.03] px-3.5 py-3">
+                    <summary className="cursor-pointer text-xs font-semibold text-[#D95D39]">
+                      Translation · {activeLanguagePack.nativeName}
+                    </summary>
+                    <p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-[#161513]">
+                      {activeChunk.content}
+                    </p>
+                  </details>
+                </div>
               )}
             </div>
           )}
