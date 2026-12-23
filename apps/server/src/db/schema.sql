@@ -44,6 +44,13 @@ CREATE TABLE IF NOT EXISTS material_chunks (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Upgrade databases created before translated materials were introduced.
+ALTER TABLE materials
+  ADD COLUMN IF NOT EXISTS source_language TEXT;
+
+ALTER TABLE material_chunks
+  ADD COLUMN IF NOT EXISTS source_content TEXT;
+
 CREATE INDEX IF NOT EXISTS material_chunks_material_idx
   ON material_chunks (material_id, chunk_index);
 
