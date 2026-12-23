@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS materials (
   title TEXT NOT NULL,
   source_type TEXT NOT NULL,
   language TEXT NOT NULL DEFAULT 'en-US',
+  source_language TEXT,
   word_count INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS material_chunks (
   chunk_index INTEGER NOT NULL,
   chapter_title TEXT NOT NULL,
   content TEXT NOT NULL,
+  source_content TEXT,
   word_count INTEGER NOT NULL DEFAULT 0,
   prep_card JSONB,
   embedding vector(768),

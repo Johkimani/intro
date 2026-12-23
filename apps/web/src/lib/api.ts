@@ -106,6 +106,7 @@ export interface MaterialSummary {
   title: string;
   source_type: string;
   language: LanguageCode;
+  source_language?: LanguageCode | null;
   word_count: number;
   chunk_count: number;
   created_at: string;
@@ -116,6 +117,7 @@ export interface MaterialChunk {
   chunk_index: number;
   chapter_title: string;
   content: string;
+  source_content?: string | null;
   word_count: number;
   prep_card: PrepCard | null;
 }

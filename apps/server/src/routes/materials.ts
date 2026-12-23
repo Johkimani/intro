@@ -5,7 +5,11 @@ import { env } from '../config/env.js';
 import { formatPgVector, pool } from '../db/pool.js';
 import { getUserProfileById, requireAuth, type AuthenticatedRequest } from '../middleware/auth.js';
 import { parseMaterialInput } from '../services/documentParser.js';
-import { embedText, generatePrepCard } from '../services/geminiService.js';
+import {
+  embedText,
+  generatePrepCard,
+  translateMaterialForLearner,
+} from '../services/geminiService.js';
 
 export const materialsRouter = Router();
 
@@ -17,7 +21,7 @@ const upload = multer({
 materialsRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const result = await pool.query(
-      `SELECT m.id, m.title, m.source_type, m.language, m.word_count, m.created_at,
+      `SELECT m.id, m.title, m.source_type, m.language, m.source_language, m.word_count, m.created_at,
               COUNT(c.id)::int AS chunk_count
        FROM materials m
        LEFT JOIN material_chunks c ON c.material_id = m.id
@@ -36,7 +40,7 @@ materialsRouter.get('/', requireAuth, async (req: AuthenticatedRequest, res) => 
 materialsRouter.get('/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
   try {
     const matRes = await pool.query(
-      `SELECT id, title, source_type, language, word_count, created_at
+      `SELECT id, title, source_type, language, source_language, word_count, created_at
        FROM materials
        WHERE id = $1 AND user_id = $2`,
       [req.params.id, req.userId]
@@ -48,7 +52,7 @@ materialsRouter.get('/:id', requireAuth, async (req: AuthenticatedRequest, res) 
     }
 
     const chunksRes = await pool.query(
-      `SELECT id, chunk_index, chapter_title, content, word_count, prep_card
+      `SELECT id, chunk_index, chapter_title, content, source_content, word_count, prep_card
        FROM material_chunks
        WHERE material_id = $1
        ORDER BY chunk_index ASC`,
@@ -97,11 +101,24 @@ materialsRouter.post('/', requireAuth, upload.single('file'), async (req: Authen
 
     const language = ((req.body?.language as LanguageCode | undefined) ?? user.targetLanguage) || 'en-US';
 
+    const materialTranslation = await translateMaterialForLearner({
+      text: parsed.chunks.map((chunk) => chunk.content).join('\n\n'),
+      targetLanguage: language,
+      cefrLevel: user.cefrLevel,
+    });
+
     const matRes = await pool.query(
-      `INSERT INTO materials (user_id, title, source_type, language, word_count)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, title, source_type, language, word_count, created_at`,
-      [req.userId, parsed.title, parsed.sourceType, language, parsed.wordCount]
+      `INSERT INTO materials (user_id, title, source_type, language, source_language, word_count)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, title, source_type, language, source_language, word_count, created_at`,
+      [
+        req.userId,
+        parsed.title,
+        parsed.sourceType,
+        language,
+        materialTranslation.sourceLanguage === 'auto' ? null : materialTranslation.sourceLanguage,
+        parsed.wordCount,
+      ]
     );
 
     const material = matRes.rows[0];
@@ -109,7 +126,20 @@ materialsRouter.post('/', requireAuth, upload.single('file'), async (req: Authen
 
     for (let i = 0; i < parsed.chunks.length; i += 1) {
       const chunk = parsed.chunks[i];
-      const embedding = await embedText(`${chunk.chapterTitle}\n\n${chunk.content}`);
+      const chunkTranslation =
+        parsed.chunks.length === 1
+          ? materialTranslation.translatedText
+          : (await translateMaterialForLearner({
+              text: chunk.content,
+              targetLanguage: language,
+              cefrLevel: user.cefrLevel,
+              sourceLanguage:
+                materialTranslation.sourceLanguage === 'auto'
+                  ? undefined
+                  : materialTranslation.sourceLanguage,
+            })).translatedText;
+      const practiceContent = chunkTranslation.trim() || chunk.content;
+      const embedding = await embedText(`${chunk.chapterTitle}\n\n${practiceContent}`);
       const prepCard =
         i === 0
           ? await generatePrepCard({
@@ -117,18 +147,19 @@ materialsRouter.post('/', requireAuth, upload.single('file'), async (req: Authen
               cefrLevel: user.cefrLevel,
               title: parsed.title,
               chapterTitle: chunk.chapterTitle,
-              chapterText: chunk.content,
+              chapterText: practiceContent,
             })
           : null;
 
       const chunkRes = await pool.query(
-        `INSERT INTO material_chunks (material_id, chunk_index, chapter_title, content, word_count, prep_card, embedding)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::vector)
-         RETURNING id, chunk_index, chapter_title, content, word_count, prep_card`,
+        `INSERT INTO material_chunks (material_id, chunk_index, chapter_title, content, source_content, word_count, prep_card, embedding)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::vector)
+         RETURNING id, chunk_index, chapter_title, content, source_content, word_count, prep_card`,
         [
           material.id,
           chunk.chunkIndex,
           chunk.chapterTitle,
+          practiceContent,
           chunk.content,
           chunk.wordCount,
           prepCard ? JSON.stringify(prepCard) : null,

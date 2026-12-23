@@ -109,6 +109,7 @@ export function OfflinePocketView({
 
   const deck = getOfflineDeck(language);
   const activePack = getLanguagePack(language);
+  const offlineCoachName = language === 'ko-KR' ? 'Kore' : language === 'ja-JP' ? 'Charon' : activePack.defaultVoiceName;
 
   // Alphabet spotlight state
   const [selectedAlpha, setSelectedAlpha] = useState<OfflineAlphabetItem | null>(
@@ -413,7 +414,12 @@ export function OfflinePocketView({
           </span>
         </div>
         <div>
-          <h2 className="text-lg font-semibold">Pronunciation, Alphabets, Numbers &amp; Sentences</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold">Pronunciation, Alphabets, Numbers &amp; Sentences</h2>
+            <span className="rounded-full border border-[#D95D39]/60 px-2 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wide text-[#F5A58F]">
+              Coach · {offlineCoachName}
+            </span>
+          </div>
           <p className="text-xs text-[#C9C1B4] mt-0.5">
             Step-by-step spoken coaching, alphabet grids, number quizzes, and sentence builders—zero
             internet needed.

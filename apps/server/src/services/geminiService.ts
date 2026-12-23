@@ -233,6 +233,71 @@ export async function embedText(text: string): Promise<number[] | null> {
   }
 }
 
+export interface TranslatedMaterialResult {
+  sourceLanguage: LanguageCode | 'auto';
+  translatedText: string;
+}
+
+export async function translateMaterialForLearner(params: {
+  text: string;
+  targetLanguage: LanguageCode;
+  cefrLevel: CefrLevel;
+  sourceLanguage?: LanguageCode;
+}): Promise<TranslatedMaterialResult> {
+  const sourceText = params.text.trim().slice(0, 12000);
+  if (!sourceText) return { sourceLanguage: 'auto', translatedText: '' };
+
+  const ai = getGeminiClient();
+  if (!ai) {
+    return {
+      sourceLanguage: params.sourceLanguage ?? 'auto',
+      translatedText: params.sourceLanguage === params.targetLanguage ? sourceText : sourceText,
+    };
+  }
+
+  const pack = getLanguagePack(params.targetLanguage);
+  const sourceHint = params.sourceLanguage
+    ? `The source language is ${params.sourceLanguage}.`
+    : 'Detect the source language automatically.';
+
+  try {
+    const interaction = await ai.interactions.create({
+      model: env.geminiTextModel,
+      input:
+        `Translate a reading passage for a ${params.cefrLevel} learner of ${pack.nativeName} (${params.targetLanguage}).\n` +
+        `${sourceHint}\n` +
+        'Preserve paragraph breaks and the meaning of the story. Use natural, age-appropriate, learner-friendly language.\n' +
+        'Do not add explanations inside the translated passage.\n' +
+        'Return JSON with exactly these fields: {"sourceLanguage":"en-US|fr-FR|ko-KR|ja-JP|nl-NL|unknown","translatedText":"..."}.\n\n' +
+        `PASSAGE:\n${sourceText}`,
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+      },
+    });
+
+    if (interaction.output_text) {
+      const parsed = JSON.parse(interaction.output_text) as {
+        sourceLanguage?: string;
+        translatedText?: string;
+      };
+      const allowedSource = ['en-US', 'fr-FR', 'ko-KR', 'ja-JP', 'nl-NL'].includes(parsed.sourceLanguage ?? '')
+        ? (parsed.sourceLanguage as LanguageCode)
+        : 'auto';
+      if (parsed.translatedText?.trim()) {
+        return { sourceLanguage: allowedSource, translatedText: parsed.translatedText.trim() };
+      }
+    }
+  } catch (err) {
+    console.warn('[geminiService] translateMaterialForLearner fallback triggered:', err);
+  }
+
+  return {
+    sourceLanguage: params.sourceLanguage ?? 'auto',
+    translatedText: sourceText,
+  };
+}
+
 export async function generatePrepCard(params: {
   language: LanguageCode;
   cefrLevel: CefrLevel;

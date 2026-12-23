@@ -28,10 +28,10 @@ test('each core language covers alphabet/numbers foundation and ordered topics a
     assert.ok(stages.has('fluency'), `${code} missing fluency scenario`);
 
     const a1 = getScenariosForLanguage(code, 'A1-A2');
-    assert.equal(a1.length, 5, `${code} A1-A2 should have 5 ordered topics including Alphabet & Numbers`);
+    assert.equal(a1.length, 6, `${code} A1-A2 should include 6 ordered topics including Alphabet & Numbers and Fun Area`);
     assert.deepEqual(
       a1.map((t) => t.order),
-      [1, 2, 3, 4, 5]
+      [1, 2, 3, 4, 5, 6]
     );
     assert.ok(
       a1[0].category.includes('Alphabet & Numbers'),
@@ -40,11 +40,18 @@ test('each core language covers alphabet/numbers foundation and ordered topics a
 
     for (const level of ['B1-B2', 'C1-C2'] as const) {
       const levelTopics = getScenariosForLanguage(code, level);
-      assert.equal(levelTopics.length, 4, `${code} ${level} should have 4 ordered topics`);
+      assert.equal(levelTopics.length, 5, `${code} ${level} should have 5 ordered topics including Fun Area`);
       assert.deepEqual(
         levelTopics.map((t) => t.order),
-        [1, 2, 3, 4]
+        [1, 2, 3, 4, 5]
       );
+    }
+
+    for (const level of ['A1-A2', 'B1-B2', 'C1-C2'] as const) {
+      const funArea = getScenariosForLanguage(code, level).find((scenario) =>
+        scenario.category.includes('Fun') || scenario.title.includes('Fun Area')
+      );
+      assert.ok(funArea, `${code} ${level} should include a Fun Area topic`);
     }
   }
 });
@@ -102,5 +109,11 @@ test('getOfflineDeck provides full alphabets, numbers, coached phrases, drills, 
     );
     assert.ok(deck.drills.length >= 6, `${code} offline sentence drills missing`);
     assert.ok(deck.dialogues.length >= 1, `${code} offline guided dialogue missing`);
+
+    if (code === 'ko-KR' || code === 'ja-JP') {
+      assert.ok(deck.cards.length >= 16, `${code} needs substantial offline phrase coverage`);
+      assert.ok(deck.drills.length >= 10, `${code} needs more offline sentence drills`);
+      assert.ok(deck.dialogues.length >= 3, `${code} needs multiple guided offline dialogues`);
+    }
   }
 });

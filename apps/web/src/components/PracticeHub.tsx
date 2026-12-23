@@ -710,6 +710,22 @@ export function PracticeHub({ user, onStartSession, onUserUpdated }: PracticeHub
 
           <h2 className="text-xl font-semibold leading-snug">{selectedMaterial.title}</h2>
 
+          <div className="rounded-2xl border border-[#E6E0D6] bg-[#FAF8F5] p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              {selectedMaterial.source_language && (
+                <span className="rounded-full bg-white border border-[#E6E0D6] px-2 py-1 font-mono text-[#5E5A54]">
+                  Source · {selectedMaterial.source_language}
+                </span>
+              )}
+              <span className="rounded-full bg-[#D95D39] px-2 py-1 font-mono font-semibold text-white">
+                Practice · {activeLanguagePack.nativeName}
+              </span>
+            </div>
+            <p className="text-xs text-[#5E5A54] leading-relaxed">
+              The coach will guide you through the {activeLanguagePack.nativeName} passage sentence by sentence. Keep the original text available below for comparison.
+            </p>
+          </div>
+
           {/* Chapter Picker */}
           {chunks.length > 1 && (
             <div className="flex gap-2 overflow-x-auto pb-1">
@@ -727,6 +743,28 @@ export function PracticeHub({ user, onStartSession, onUserUpdated }: PracticeHub
                   {chunk.chapter_title}
                 </button>
               ))}
+            </div>
+          )}
+
+          {activeChunk && (
+            <div className="space-y-2">
+              <div className="rounded-2xl border border-[#2B5B4E]/30 bg-[#2B5B4E]/8 p-4 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-[#2B5B4E]">
+                  Read &amp; Shadow Passage · {activeLanguagePack.nativeName}
+                </div>
+                <p className="whitespace-pre-wrap text-sm leading-7 text-[#161513]">{activeChunk.content}</p>
+              </div>
+
+              {activeChunk.source_content && (
+                <details className="rounded-2xl border border-[#E6E0D6] bg-white px-3.5 py-3">
+                  <summary className="cursor-pointer text-xs font-semibold text-[#5E5A54]">
+                    Compare with original source text
+                  </summary>
+                  <p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-[#6B665E]">
+                    {activeChunk.source_content}
+                  </p>
+                </details>
+              )}
             </div>
           )}
 
